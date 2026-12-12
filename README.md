@@ -8,7 +8,11 @@ Clean, reproducible GeoJSON and GeoPackage boundaries of Indonesia from national
 
 ## Resolution Tiers & Visual Comparison
 
-![Indonesia Administrative Boundaries — Resolution Tier Comparison](assets/tier_comparison.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/tier_comparison_dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/tier_comparison.svg">
+  <img alt="Indonesia Administrative Boundaries — Resolution Tier Comparison" src="assets/tier_comparison.svg">
+</picture>
 
 Boundaries are distributed across **three resolution tiers** and **two GitHub channels** so web maps stay fast and lightweight while full-resolution GIS workflows retain complete precision:
 

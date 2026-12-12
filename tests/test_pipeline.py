@@ -510,7 +510,7 @@ class TestDocumentationIntegrity(unittest.TestCase):
     EXPECTED_DISCLAIMER = "Data batas yang berstatus indikatif tidak dapat dijadikan referensi hukum."
     FENCED_CODE_RE = re.compile(r"```[\s\S]*?```")
     MD_LINK_RE = re.compile(r"\]\(([^)]+)\)")
-    HTML_LINK_RE = re.compile(r'\b(?:href|src)\s*=\s*["\']([^"\']+)["\']', re.I)
+    HTML_LINK_RE = re.compile(r'\b(?:href|src|srcset)\s*=\s*["\']([^"\']+)["\']', re.I)
 
     def test_readme_links_and_big_disclaimer(self) -> None:
         for readme_name in ("README.md", "README.id.md"):

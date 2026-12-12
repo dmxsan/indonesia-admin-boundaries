@@ -10,7 +10,11 @@ Seluruh batas diolah dari rilis resmi Badan Informasi Geospasial (BIG) edisi Jun
 
 ## Tingkat detail data dan perbandingan visual
 
-![Perbandingan tiga tingkat detail batas wilayah administrasi Indonesia](assets/tier_comparison.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/tier_comparison_dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/tier_comparison.svg">
+  <img alt="Perbandingan tiga tingkat detail batas wilayah administrasi Indonesia" src="assets/tier_comparison.svg">
+</picture>
 
 Dataset ini tersedia dalam tiga tingkat detail melalui dua jalur distribusi di GitHub. Pembagian ini menjaga peta web tetap ringan, sementara alur kerja GIS tetap mendapat presisi penuh.
 
