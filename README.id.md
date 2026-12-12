@@ -1,56 +1,58 @@
-# Batas Wilayah Administrasi Indonesia
+# Batas wilayah administrasi Indonesia
 
 <p align="center"><a href="README.md">English 🇬🇧</a> | <strong>Bahasa Indonesia 🇮🇩</strong></p>
 
-Dataset batas wilayah administrasi Indonesia dalam format GeoJSON dan GeoPackage yang rapi, siap pakai, dan dapat dibuat ulang secara konsisten (*reproducible*) — mulai dari tingkat nasional, provinsi, hingga kabupaten/kota. Seluruh data diolah dari rilis resmi **Badan Informasi Geospasial (BIG)** (**Juni 2026 / *Edisi Tahun 2026 Semester 1*** — mencakup `38` provinsi dan `514` kabupaten/kota).
+Dataset batas wilayah administrasi Indonesia dalam format GeoJSON dan GeoPackage. Datanya bersih, siap pakai, dan bisa kamu bangun ulang secara konsisten dari tingkat nasional, provinsi, hingga kabupaten/kota.
+
+Seluruh batas diolah dari rilis resmi Badan Informasi Geospasial (BIG) edisi Juni 2026 ("Edisi Tahun 2026 Semester 1"). Cakupannya meliputi 38 provinsi dan 514 kabupaten/kota.
 
 ---
 
-## Tingkat Detail Data & Perbandingan Visual
+## Tingkat detail data dan perbandingan visual
 
-![Batas Wilayah Administrasi Indonesia — Perbandingan Tingkat Detail](assets/tier_comparison.svg)
+![Perbandingan tiga tingkat detail batas wilayah administrasi Indonesia](assets/tier_comparison.svg)
 
-Data batas wilayah disediakan dalam **tiga tingkat kedetailan (*tier*)** melalui **dua jalur distribusi di GitHub**. Pembagian ini dirancang agar visualisasi peta di web tetap ringan dan cepat dimuat, sementara alur kerja GIS yang membutuhkan tingkat kedetailan tinggi tetap mempertahankan data dengan presisi yang utuh:
+Dataset ini tersedia dalam tiga tingkat detail melalui dua jalur distribusi di GitHub. Pembagian ini menjaga peta web tetap ringan, sementara alur kerja GIS tetap mendapat presisi penuh.
 
-| Tingkat Detail | Toleransi Simplifikasi | Lokasi Unduhan | Isi & Ukuran File | Cocok untuk |
+| Tingkat detail | Toleransi simplifikasi | Lokasi unduhan | Isi dan ukuran file | Cocok untuk |
 | --- | --- | --- | --- | --- |
-| **1. Official (Tanpa Simplifikasi)** | `0°` (~53,4 juta titik koordinat, topologi sudah dibersihkan) | [**GitHub Release `v2026.06`**](https://github.com/dmxsan/indonesia-admin-boundaries/releases/tag/v2026.06) | 7 paket arsip (`518 MiB – 1.5 GiB`) | Analisis di QGIS, PostGIS, DuckDB, perhitungan luas wilayah yang presisi, serta pemetaan garis pantai dan pulau-pulau kecil hingga skala sub-meter |
-| **2. High-Detail (Detail Tinggi)** | `2e-05°` (~2,2 m, 6 angka desimal) | Git `main` → [`processed-data/high-detail/`](processed-data/high-detail) | 590 file GeoJSON (`<= 14.09 MB` per file) | Peta tingkat provinsi atau kabupaten/kota, pemanggilan langsung lewat URL (*direct fetch*), dan *overlay* di atas citra satelit |
-| **3. Simplified (Ringan / Nasional)** | `0.001°` (~111 m, 6 angka desimal) | Git `main` → [`processed-data/simplified/`](processed-data/simplified) | 3 file gabungan se-Indonesia (`6.3 MB` / `7.4 MB` / `13 MB`) | Peta *choropleth* skala nasional dan aplikasi web interaktif yang menampilkan seluruh provinsi atau kabupaten/kota sekaligus |
+| 1. Official (tanpa simplifikasi) | `0°` (sekitar 53,4 juta titik koordinat, topologi sudah dibersihkan) | [Rilis GitHub v2026.06](https://github.com/dmxsan/indonesia-admin-boundaries/releases/tag/v2026.06) | 7 arsip rilis (518 MiB hingga 1,5 GiB) | Analisis di QGIS, PostGIS, dan DuckDB, perhitungan luas presisi, serta pemetaan garis pantai pulau kecil hingga skala submeter |
+| 2. High-Detail (detail tinggi) | `2e-05°` (sekitar 2,2 m, 6 angka desimal) | Git `main` di [folder high-detail](processed-data/high-detail) | 590 file GeoJSON (maksimal 14,09 MB per file) | Peta tingkat provinsi atau kabupaten/kota, akses langsung lewat URL, dan *overlay* citra satelit saat diperbesar |
+| 3. Simplified (ringan untuk nasional) | `0.001°` (sekitar 111 m, 6 angka desimal) | Git `main` di [folder simplified](processed-data/simplified) | 3 file gabungan nasional (6,3 MB, 7,4 MB, dan 13 MB) | Peta koroplet nasional dan peta web interaktif yang menampilkan seluruh wilayah sekaligus |
 
-> Seluruh poligon pada `simplified/` dan `high-detail/` disederhanakan secara serentak dengan menjaga keterhubungan batas antarwilayah (*topological coverage*) menggunakan `shapely.coverage_clean`, `coverage_simplify`, dan `coverage_union_all`. Hasilnya, garis batas yang bersebelahan tetap menyatu sempurna **tanpa tumpang-tindih (*zero overlap*)** maupun **celah sempit antarpoligon (*sliver gaps*)**.
+> Semua poligon di `simplified/` dan `high-detail/` disederhanakan bersamaan memakai `shapely.coverage_clean`, `coverage_simplify`, dan `coverage_union_all`. Garis batas antarwilayah tetap menyatu tanpa tumpang tindih dan tanpa celah sempit antarpoligon.
 
 ---
 
-## Struktur Repositori
+## Struktur repositori
 
 ```text
 processed-data/
-├── simplified/                            # 0.001° (~111 m) — digabung untuk seluruh Indonesia
+├── simplified/                            # 0.001° (~111 m), digabung untuk seluruh Indonesia
 │   ├── 01-national/indonesia.geojson
 │   ├── 02-provinces/indonesia_provinces.geojson
 │   └── 03-districts/indonesia_districts.geojson
-└── high-detail/                           # 2e-05° (~2,2 m) — dipecah per wilayah
+└── high-detail/                           # 2e-05° (~2,2 m), dipecah per wilayah
     ├── 02-provinces/
-    │   ├── province-only/                 # 38 file (1 file batas provinsi)
-    │   └── with-districts/                # 38 file (daftar kabupaten/kota di tiap provinsi)
-    └── 03-districts/                      # 514 file (1 file per kabupaten/kota)
-metadata/source.json                       # Informasi sumber data & hasil validasi topologi
-metadata/catalog.json                      # Indeks JSON seluruh 38 provinsi & 514 kabupaten/kota
-notebooks/explore_boundaries.ipynb         # Notebook interaktif untuk membandingkan ke-3 tingkat detail
+    │   ├── province-only/                 # 38 file, 1 file per batas provinsi
+    │   └── with-districts/                # 38 file, berisi kabupaten/kota di tiap provinsi
+    └── 03-districts/                      # 514 file, 1 file per kabupaten/kota
+metadata/source.json                       # Informasi sumber data dan hasil validasi topologi
+metadata/catalog.json                      # Indeks JSON seluruh 38 provinsi dan 514 kabupaten/kota
+notebooks/explore_boundaries.ipynb         # Notebook interaktif untuk membandingkan tiga tingkat detail
 scripts/
-├── ingest.py                              # Script untuk mengunduh, membersihkan & memproses seluruh data
-└── validate.py                            # Script pengujian geometri, topologi & kelengkapan atribut
-CITATION.cff                               # Metadata sitasi repositori & sumber resmi BIG
+├── ingest.py                              # Script untuk mengunduh, membersihkan, dan memproses data
+└── validate.py                            # Script pengujian geometri, topologi, dan kelengkapan atribut
+CITATION.cff                               # Metadata sitasi repositori dan sumber resmi BIG
 ```
 
 ---
 
-## Cara Pakai Cepat (Akses Langsung dari Git `main`)
+## Cara pakai cepat (akses langsung dari Git `main`)
 
-Semua file di dalam folder `processed-data/` dapat langsung dipanggil melalui `raw.githubusercontent.com` tanpa perlu meng-*clone* repositori ini terlebih dahulu:
+Kamu bisa memanggil semua file di folder `processed-data/` langsung lewat `raw.githubusercontent.com` tanpa mengunduh atau menyalin repositori ini.
 
-> **Tips (Mengunci versi data):** Ganti `/main/` menjadi `/v2026.06/` pada URL `raw.githubusercontent.com` di bawah jika Anda ingin mengunci aplikasi pada rilis edisi Juni 2026 agar struktur datanya tidak berubah ketika ada pembaruan di masa mendatang.
+> Tips mengunci versi data: ganti `/main/` menjadi `/v2026.06/` pada URL `raw.githubusercontent.com` di bawah. Dengan begitu, aplikasimu tetap memakai edisi Juni 2026 saat ada pembaruan baru.
 
 ### Python (`geopandas`)
 
@@ -59,7 +61,7 @@ import geopandas as gpd
 
 BASE = "https://raw.githubusercontent.com/dmxsan/indonesia-admin-boundaries/main/processed-data"
 
-# Peta nasional yang ringan untuk dimuat cepat (0.001° simplified)
+# Peta nasional ringan agar cepat dimuat (0.001° simplified)
 provinces = gpd.read_file(f"{BASE}/simplified/02-provinces/indonesia_provinces.geojson")
 
 # Batas kabupaten/kota dalam satu provinsi dengan detail tinggi (2e-05° high-detail)
@@ -71,24 +73,26 @@ jateng_districts = gpd.read_file(f"{BASE}/high-detail/02-provinces/with-district
 ```javascript
 const BASE = "https://raw.githubusercontent.com/dmxsan/indonesia-admin-boundaries/main/processed-data";
 
-// Seluruh 514 kabupaten/kota untuk peta choropleth nasional (~13 MB)
+// Seluruh 514 kabupaten/kota untuk peta koroplet nasional (sekitar 13 MB)
 const districtsRes = await fetch(`${BASE}/simplified/03-districts/indonesia_districts.geojson`);
 const indonesiaDistricts = await districtsRes.json();
 
-// Satu wilayah kabupaten/kota dengan detail tinggi
+// Satu kabupaten/kota dengan detail tinggi
 const soloRes = await fetch(`${BASE}/high-detail/03-districts/Kota_Surakarta.geojson`);
 const soloGeoJSON = await soloRes.json();
 ```
 
-Jika ingin melihat dan membandingkan perbedaan tingkat kedetailan garis batas secara interaktif di Jupyter, silakan buka [notebooks/explore_boundaries.ipynb](notebooks/explore_boundaries.ipynb). Untuk mencari kode Kemendagri/BPS, *bounding box*, maupun lokasi file ke-`38` provinsi dan `514` kabupaten/kota secara terprogram, silakan gunakan indeks JSON di [`metadata/catalog.json`](metadata/catalog.json).
+Untuk membandingkan ketiga tingkat detail secara interaktif di Jupyter, buka [notebook perbandingan tingkat detail](notebooks/explore_boundaries.ipynb). Jika kamu perlu mencari kode Kemendagri, kode BPS, batas koordinat wilayah, atau lokasi file secara terprogram, gunakan [indeks katalog JSON di `metadata/catalog.json`](metadata/catalog.json).
 
-### Alur Kerja GIS & Cloud (QGIS, GEE & DuckDB)
+### Alur kerja GIS dan cloud (QGIS, GEE, dan DuckDB)
 
-- **QGIS Desktop (Tanpa Unduh Manual):** Muat file GeoJSON dari `raw.githubusercontent.com/.../v2026.06/processed-data/.../*.geojson` langsung melalui menu *Layer → Data Source Manager → Vector → Protocol: HTTP(S), cloud, etc.*. Untuk membuka satu wilayah versi resmi tanpa simplifikasi (`0°`) dari aset GitHub Release `v2026.06` tanpa harus mengunduh seluruh arsip `.zip`, pilih *Source Type: File* (agar QGIS tidak menyisipkan awalan `/vsicurl/` ganda) lalu gunakan path berikut:
+Kamu bisa memakai data batas wilayah ini langsung di beberapa perangkat GIS dan platform analitik berikut:
+
+- QGIS Desktop tanpa unduh manual: muat URL `raw.githubusercontent.com/.../v2026.06/processed-data/.../*.geojson` lewat menu **Layer → Data Source Manager → Vector → Protocol: HTTP(S), cloud, etc.**. Kamu juga bisa membuka satu wilayah versi resmi (`0°`) dari Rilis GitHub `v2026.06` tanpa mengunduh seluruh arsip `.zip`. Pilih **Source Type: File** agar QGIS tidak menggandakan awalan `/vsicurl/`, lalu tempel jalur ini:
   ```text
   /vsizip//vsicurl/https://github.com/dmxsan/indonesia-admin-boundaries/releases/download/v2026.06/official_03-districts_split-by-district.zip/03-districts/Kota_Surakarta.geojson
   ```
-- **Google Earth Engine (Python API):** Untuk file GeoJSON *High-Detail* tingkat kabupaten/kota maupun provinsi berukuran `≲ 8 MB` (agar tetap aman di bawah batas payload `10 MiB` GEE setelah serialisasi), muat langsung ke `ee.FeatureCollection(requests.get(url).json())` di memori tanpa perlu mengunggah *Table asset* terlebih dahulu:
+- Google Earth Engine (Python API): file GeoJSON High-Detail berukuran di bawah 8 MB tetap aman dari batas muatan 10 MiB GEE setelah serialisasi. Kamu bisa memuatnya langsung ke `ee.FeatureCollection(requests.get(url).json())` di memori tanpa mengunggah aset tabel:
   ```python
   import ee, requests
 
@@ -96,7 +100,7 @@ Jika ingin melihat dan membandingkan perbedaan tingkat kedetailan garis batas se
   url = "https://raw.githubusercontent.com/dmxsan/indonesia-admin-boundaries/v2026.06/processed-data/high-detail/02-provinces/with-districts/Jawa_Tengah.geojson"
   roi = ee.FeatureCollection(requests.get(url).json())
   ```
-- **DuckDB Spatial:** Jalankan query spasial langsung melalui HTTPS tanpa mengunduh file ke disk:
+- DuckDB Spatial: jalankan kueri spasial langsung lewat HTTPS tanpa menyimpan file ke penyimpanan lokal:
   ```sql
   INSTALL httpfs;
   LOAD httpfs;
@@ -109,35 +113,41 @@ Jika ingin melihat dan membandingkan perbedaan tingkat kedetailan garis batas se
 
 ---
 
-## Data Resmi Tanpa Simplifikasi (`v2026.06`)
+## Data resmi tanpa simplifikasi (`v2026.06`)
 
-Karena ukuran file GeoJSON versi asli dari BIG untuk seluruh Indonesia melampaui batas ukuran file Git di GitHub (`100 MB`), data batas wilayah edisi Juni 2026 yang **100% utuh (tanpa penyederhanaan titik koordinat)** disediakan melalui halaman [**GitHub Release `v2026.06`**](https://github.com/dmxsan/indonesia-admin-boundaries/releases/tag/v2026.06) (masing-masing arsip berukuran di bawah `2 GiB`).
+File GeoJSON asli BIG untuk seluruh Indonesia melewati batas ukuran file Git di GitHub sebesar 100 MB. Karena itu, data edisi Juni 2026 yang 100% utuh tanpa penyederhanaan tersedia di [Rilis GitHub v2026.06](https://github.com/dmxsan/indonesia-admin-boundaries/releases/tag/v2026.06). Ukuran setiap arsipnya di bawah 2 GiB.
 
-### 1. Paket Lengkap GeoPackage *(Disarankan untuk QGIS, Python, DuckDB & PostGIS)*
+### 1. Paket lengkap GeoPackage
 
-| Nama File | Keterangan | Ukuran |
+Cocok untuk pengguna QGIS, Python, DuckDB, dan PostGIS.
+
+| Nama file | Keterangan | Ukuran |
 | --- | --- | --- |
-| `official_all-levels_indonesia.gpkg.zip` | Satu file GeoPackage yang memuat ke-3 *layer* sekaligus (`country`, `provinces`, `districts`) lengkap dengan *spatial index* SQLite | `~1.5 GiB` |
+| `official_all-levels_indonesia.gpkg.zip` | Satu file GeoPackage berisi tiga lapisan (`country`, `provinces`, dan `districts`) lengkap dengan indeks spasial SQLite | Sekitar 1,5 GiB |
 
-### 2. GeoJSON Gabungan Nasional *(1 file berisi seluruh wilayah se-Indonesia)*
+### 2. GeoJSON gabungan nasional
 
-| Nama File | Keterangan | Ukuran |
+Setiap file berisi seluruh wilayah Indonesia dalam satu lapisan.
+
+| Nama file | Keterangan | Ukuran |
 | --- | --- | --- |
-| `official_01-national_indonesia_merged.geojson.gz` | Batas luar wilayah nasional Indonesia (`1` fitur) | `~518 MiB` |
-| `official_02-provinces_merged.geojson.gz` | Seluruh `38` provinsi dalam satu file GeoJSON | `~527 MiB` |
-| `official_03-districts_merged.geojson.gz` | Seluruh `514` kabupaten/kota dalam satu file GeoJSON | `~567 MiB` |
+| `official_01-national_indonesia_merged.geojson.gz` | Batas luar wilayah nasional Indonesia (1 fitur) | Sekitar 518 MiB |
+| `official_02-provinces_merged.geojson.gz` | Seluruh 38 provinsi dalam satu file GeoJSON | Sekitar 527 MiB |
+| `official_03-districts_merged.geojson.gz` | Seluruh 514 kabupaten/kota dalam satu file GeoJSON | Sekitar 567 MiB |
 
-### 3. GeoJSON Terpisah per Wilayah *(file `.geojson` tersendiri untuk tiap provinsi / kabupaten-kota di dalam `.zip`)*
+### 3. GeoJSON terpisah per wilayah
 
-| Nama File | Keterangan | Ukuran |
+Setiap arsip `.zip` memuat file `.geojson` terpisah per provinsi atau kabupaten/kota.
+
+| Nama file | Keterangan | Ukuran |
 | --- | --- | --- |
-| `official_02-provinces_split-by-province.zip` | `38` file terpisah (`02-provinces/province-only/<Province>.geojson`) | `~527 MiB` |
-| `official_02-provinces_split-with-districts.zip` | `38` file terpisah (`02-provinces/with-districts/<Province>.geojson`) | `~567 MiB` |
-| `official_03-districts_split-by-district.zip` | `514` file terpisah (`03-districts/<District>.geojson`) | `~567 MiB` |
+| `official_02-provinces_split-by-province.zip` | 38 file terpisah (`02-provinces/province-only/<Province>.geojson`) | Sekitar 527 MiB |
+| `official_02-provinces_split-with-districts.zip` | 38 file terpisah (`02-provinces/with-districts/<Province>.geojson`) | Sekitar 567 MiB |
+| `official_03-districts_split-by-district.zip` | 514 file terpisah (`03-districts/<District>.geojson`) | Sekitar 567 MiB |
 
-### Memverifikasi & Membaca File Rilis
+### Memverifikasi dan membaca file rilis
 
-Anda dapat memastikan keutuhan file hasil unduhan menggunakan `SHA256SUMS.txt` (tersedia di halaman rilis). Di Python, Anda juga bisa langsung membaca satu wilayah tertentu dari dalam file `.zip` tanpa perlu mengekstrak seluruh isinya:
+Periksa keutuhan file yang kamu unduh dengan `SHA256SUMS.txt` dari halaman rilis. Di Python, kamu juga bisa membaca satu wilayah langsung dari dalam file `.zip` tanpa mengekstrak seluruh arsip.
 
 ```bash
 # Verifikasi checksum file rilis yang sudah diunduh
@@ -152,7 +162,7 @@ seribu = gpd.read_file(
     "zip://official_03-districts_split-by-district.zip!03-districts/Administrasi_Kepulauan_Seribu.geojson"
 )
 
-# Atau mengambil data pada area tertentu saja (bounding box) dari GeoPackage
+# Mengambil data pada area tertentu saja (bbox) dari GeoPackage
 bbox_df = gpd.read_file(
     "zip://official_all-levels_indonesia.gpkg.zip",
     layer="districts",
@@ -162,53 +172,59 @@ bbox_df = gpd.read_file(
 
 ---
 
-## Skema Atribut & Catatan Data
+## Skema atribut dan catatan data
 
-### Daftar Atribut (*Properties*)
+### Daftar atribut
 
-| Nama Atribut | Cakupan Layer | Keterangan |
+| Nama atribut | Cakupan lapisan | Keterangan |
 | --- | --- | --- |
-| `WADMPR` | Provinsi & Kabupaten/Kota | Nama resmi provinsi |
-| `WADMKK` | Kabupaten/Kota | Nama resmi kabupaten/kota |
-| `KDPPUM` | Provinsi & Kabupaten/Kota | Kode wilayah provinsi Kemendagri (PUM) |
-| `KDPKAB` | Kabupaten/Kota | Kode wilayah kabupaten/kota Kemendagri (PUM) |
-| `KDPBPS` | Provinsi & Kabupaten/Kota | Kode wilayah provinsi BPS *(bisa bernilai `null` pada data sumber BIG 2026)* |
-| `KDBBPS` | Kabupaten/Kota | Kode wilayah kabupaten/kota BPS *(bisa bernilai `null` pada data sumber BIG 2026)* |
-| `name`, `iso_a2`, `iso_a3` | Nasional (`indonesia.geojson`) | `Indonesia`, `ID`, `IDN` |
+| `WADMPR` | Provinsi dan kabupaten/kota | Nama resmi provinsi |
+| `WADMKK` | Kabupaten/kota | Nama resmi kabupaten/kota |
+| `KDPPUM` | Provinsi dan kabupaten/kota | Kode wilayah provinsi Kemendagri (PUM) |
+| `KDPKAB` | Kabupaten/kota | Kode wilayah kabupaten/kota Kemendagri (PUM) |
+| `KDPBPS` | Provinsi dan kabupaten/kota | Kode wilayah provinsi BPS (bisa bernilai `null` pada data sumber BIG 2026) |
+| `KDBBPS` | Kabupaten/kota | Kode wilayah kabupaten/kota BPS (bisa bernilai `null` pada data sumber BIG 2026) |
+| `name`, `iso_a2`, `iso_a3` | Nasional (`indonesia.geojson`) | `Indonesia`, `ID`, dan `IDN` |
 
-### Catatan Dataset (`v2026.06` dibanding Versi `v2023.09`)
+### Catatan dataset (`v2026.06` dibanding `v2023.09`)
 
-- **Jumlah wilayah sesuai data resmi 2026:** Tercatat tepat **`38` provinsi** dan **`514` kabupaten/kota**. Sebanyak `21` poligon perairan/batas laut pada data mentah BIG yang tidak memiliki nama kabupaten/kota (`WADMKK` bernilai `null`) telah disaring keluar dan didokumentasikan di [`metadata/source.json`](metadata/source.json).
-- **Penyesuaian penamaan resmi BIG 2026:** Mengikuti penulisan nomenklatur terbaru dari BIG (seperti `Daerah_Khusus_Ibukota_Jakarta`, `Administrasi_Kepulauan_Seribu`, `Kota_Administrasi_Jakarta_*`, `Kota_Padangsidimpuan`, `Kota_Tanjungbalai`, `Mukomuko`, `Toli-Toli`), sekaligus membersihkan anomali dari rilis lama seperti file `None.geojson` atau nama wilayah yang tergabung. Data versi lama tahun 2023 tetap dapat diakses melalui tag Git `v2023.09`.
-- **Penanganan nama kabupaten/kota yang kembar:** Apabila terdapat dua provinsi yang memiliki nama kabupaten/kota yang sama, nama file di dalam `high-detail/03-districts/` akan otomatis ditambahkan nama provinsinya dengan format `<WADMKK>__<WADMPR>.geojson` agar tidak saling menimpa.
-- **Mengikuti standar GeoJSON RFC 7946:** Menggunakan sistem koordinat 2D WGS84 (`EPSG:4326`), urutan titik poligon luar berlawanan arah jarum jam (*counter-clockwise*), geometri yang valid, serta hasil pemeriksaan topologi yang tercatat lengkap di [`metadata/source.json`](metadata/source.json).
+Berikut perubahan utama dan standar kualitas pada rilis Juni 2026:
+
+- jumlah wilayah mengikuti data resmi 2026, yaitu 38 provinsi dan 514 kabupaten/kota. Sebanyak 21 poligon perairan dengan nilai `WADMKK` kosong (`null`) disaring keluar dan dicatat di [laporan sumber dan topologi `metadata/source.json`](metadata/source.json).
+- penamaan wilayah mengikuti nomenklatur resmi BIG 2026, misalnya `Daerah_Khusus_Ibukota_Jakarta`, `Administrasi_Kepulauan_Seribu`, `Kota_Administrasi_Jakarta_*`, `Kota_Padangsidimpuan`, `Kota_Tanjungbalai`, `Mukomuko`, dan `Toli-Toli`. Anomali rilis lama seperti `None.geojson` dan nama wilayah yang tergabung sudah dibersihkan. Data versi 2023 tetap bisa kamu akses melalui tag Git `v2023.09`.
+- nama kabupaten/kota yang kembar di dua provinsi dipisahkan otomatis. File di dalam `high-detail/03-districts/` memakai format `<WADMKK>__<WADMPR>.geojson` agar tidak saling menimpa.
+- seluruh GeoJSON mematuhi standar RFC 7946. Data memakai koordinat 2D WGS84 (`EPSG:4326`), urutan titik poligon luar berlawanan arah jarum jam, geometri valid, dan validasi topologi yang tercatat di [catatan sumber `metadata/source.json`](metadata/source.json).
 
 ---
 
-## Menjalankan Proses Pengolahan Data Secara Lokal
+## Menjalankan pengolahan data di lokal
+
+Kamu bisa membangun ulang seluruh data dari sumber resmi BIG dengan langkah berikut:
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-# 1. Unduh data mentah BIG beserta metadata XML ke folder raw-data/, lalu bentuk processed-data/ & dist/
+# 1. Unduh data mentah BIG beserta metadata XML ke raw-data/, lalu bangun processed-data/ dan dist/
 python scripts/ingest.py --download
 
-# (Opsional: tambahkan --skip-dist bila hanya ingin membuat processed-data/ tanpa mengemas arsip rilis dist/)
+# (Opsional) Tambahkan --skip-dist jika hanya ingin membangun processed-data/ tanpa arsip rilis dist/
 python scripts/ingest.py --download --skip-dist
 
-# 2. Jalankan pemeriksaan geometri, topologi, dan kelengkapan ke-593 file GeoJSON
+# 2. Periksa geometri, topologi, dan kelengkapan seluruh 593 file GeoJSON
 python scripts/validate.py
 ```
 
 ---
 
-## Sumber Data, Atribusi & Lisensi
+## Sumber data, atribusi, dan lisensi
 
-- **Sumber Resmi:** Badan Informasi Geospasial (BIG) — [Ina-Geoportal](https://tanahair.indonesia.go.id/) & [Geoportal BIG](https://geoportal.big.go.id/)
-- **Dataset Acuan:** `BATAS_KABKOTA_AR_2026` (*Edisi Tahun 2026 Semester 1*, pembaruan `2026-06-12`, ID metadata `TASWIL5000020260612KABKOTA`)
-- **Ketentuan Lisensi (*Dual License*):** Detail lengkap tersedia pada file [`LICENSE`](LICENSE) — seluruh kode pemrosesan di dalam folder `scripts/` berada di bawah lisensi **MIT**, sedangkan data geospasial batas wilayah tetap merupakan hak cipta **© Badan Informasi Geospasial (BIG)** untuk keperluan non-komersial, pendidikan, riset, dan pengembangan aplikasi dengan tetap mencantumkan BIG sebagai sumber data.
-- **Sitasi:** Metadata sitasi terstruktur untuk repositori ini beserta dataset acuan BIG tersedia pada [`CITATION.cff`](CITATION.cff).
+Informasi sumber data, ketentuan penggunaan, dan acuan sitasi tercantum di bawah ini:
 
-> *"Data batas yang berstatus indikatif tidak dapat dijadikan referensi hukum."*
+- sumber resmi berasal dari Badan Informasi Geospasial (BIG) melalui [Ina-Geoportal](https://tanahair.indonesia.go.id/) dan [Geoportal BIG](https://geoportal.big.go.id/).
+- dataset acuan adalah `BATAS_KABKOTA_AR_2026` ("Edisi Tahun 2026 Semester 1"), diperbarui pada 12 Juni 2026 dengan ID metadata `TASWIL5000020260612KABKOTA`.
+- ketentuan lisensi ganda diatur dalam [file lisensi `LICENSE`](LICENSE). Seluruh kode pemrosesan di folder `scripts/` memakai lisensi MIT. Data geospasial batas wilayah tetap menjadi hak cipta © Badan Informasi Geospasial (BIG) untuk keperluan nonkomersial, pendidikan, riset, dan pengembangan aplikasi dengan mencantumkan BIG sebagai sumber data.
+- metadata sitasi terstruktur untuk repositori ini dan dataset acuan BIG tersedia di [metadata sitasi `CITATION.cff`](CITATION.cff).
+
+> "Data batas yang berstatus indikatif tidak dapat dijadikan referensi hukum."
