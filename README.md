@@ -212,7 +212,7 @@ python scripts/validate.py
 
 - **Provider:** Badan Informasi Geospasial (BIG) — [Ina-Geoportal](https://tanahair.indonesia.go.id/) & [Geoportal BIG](https://geoportal.big.go.id/)
 - **Source Dataset:** `BATAS_KABKOTA_AR_2026` (*Edisi Tahun 2026 Semester 1*, revised `2026-06-12`, metadata ID `TASWIL5000020260612KABKOTA`)
-- **Dual License:** See [`LICENSE`](LICENSE) — scripts in `scripts/` are **MIT-licensed**; geospatial data remains **© Badan Informasi Geospasial (BIG)** and is provided for non-commercial, educational, research, and software development use with mandatory attribution to BIG.
+- **Dual License:** See [`LICENSE`](LICENSE) — scripts in `scripts/` are **MIT-licensed**; geospatial data remains **© Badan Informasi Geospasial (BIG)** and requires mandatory attribution to BIG (commercial resale of raw BIG data is restricted; see `LICENSE` for details).
 - **Citation:** Structured citation metadata for both this repository and BIG's source dataset is available in [`CITATION.cff`](CITATION.cff).
 
 > *"Data batas yang berstatus indikatif tidak dapat dijadikan referensi hukum."*  

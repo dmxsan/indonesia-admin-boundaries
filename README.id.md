@@ -228,7 +228,7 @@ Informasi sumber data, ketentuan penggunaan, dan acuan sitasi tercantum di bawah
 
 - sumber resmi berasal dari Badan Informasi Geospasial (BIG) melalui [Ina-Geoportal](https://tanahair.indonesia.go.id/) dan [Geoportal BIG](https://geoportal.big.go.id/).
 - dataset acuan adalah `BATAS_KABKOTA_AR_2026` ("Edisi Tahun 2026 Semester 1"), diperbarui pada 12 Juni 2026 dengan ID metadata `TASWIL5000020260612KABKOTA`.
-- ketentuan lisensi ganda diatur dalam [file lisensi `LICENSE`](LICENSE). Seluruh kode pemrosesan di folder `scripts/` memakai lisensi MIT. Data geospasial batas wilayah tetap menjadi hak cipta © Badan Informasi Geospasial (BIG) untuk keperluan nonkomersial, pendidikan, riset, dan pengembangan aplikasi dengan mencantumkan BIG sebagai sumber data.
+- ketentuan lisensi ganda diatur dalam [file lisensi `LICENSE`](LICENSE). Seluruh kode pemrosesan di folder `scripts/` memakai lisensi MIT. Data geospasial batas wilayah tetap menjadi hak cipta © Badan Informasi Geospasial (BIG) dengan kewajiban mencantumkan BIG sebagai sumber data (penjualan ulang secara komersial atas data mentah BIG dibatasi; lihat `LICENSE` untuk rinciannya).
 - metadata sitasi terstruktur untuk repositori ini dan dataset acuan BIG tersedia di [metadata sitasi `CITATION.cff`](CITATION.cff).
 
 > "Data batas yang berstatus indikatif tidak dapat dijadikan referensi hukum."

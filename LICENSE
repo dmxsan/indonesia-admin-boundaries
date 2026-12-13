@@ -36,7 +36,7 @@ These datasets are derived from official geospatial data published by **Badan In
 - Ina-Geoportal: https://tanahair.indonesia.go.id/
 - Geoportal BIG: https://geoportal.big.go.id/
 
-All intellectual property rights and copyright over the underlying geospatial data remain **© Badan Informasi Geospasial (BIG)**. The processed datasets in this repository are provided free of charge solely for non-commercial, educational, research, and software development convenience, subject to BIG's Terms of Use and applicable Indonesian laws and regulations:
+All intellectual property rights and copyright over the underlying geospatial data remain **© Badan Informasi Geospasial (BIG)**. The processed datasets in this repository are available free of charge, subject to BIG's Terms of Use and applicable Indonesian laws and regulations:
 
 1. **Mandatory Attribution:** You must clearly credit **Badan Informasi Geospasial (BIG)** as the data source in any application, publication, map, or derivative work using these boundaries.
 2. **No Commercial Resale of Raw Data:** Commercial resale or paid redistribution of the raw or unmodified geospatial dataset is prohibited without prior authorization from Badan Informasi Geospasial (BIG).
