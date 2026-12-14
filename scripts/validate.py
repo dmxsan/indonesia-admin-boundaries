@@ -60,6 +60,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=45.0,
         help="Maximum allowed GeoJSON file size in decimal MB (1,000,000 bytes).",
     )
+    parser.add_argument(
+        "--lower-levels-dist",
+        type=Path,
+        default=None,
+        help="Optional dist/ directory containing level 04-05 release archives, catalog.json, and SHA256SUMS.txt to validate.",
+    )
     args = parser.parse_args(argv)
     if args.no_catalog and args.catalog is not None:
         parser.error("--catalog cannot be combined with --no-catalog.")
@@ -747,6 +753,17 @@ def main(argv: list[str] | None = None) -> int:
             dist_bboxes=dist_bboxes,
             meta=meta,
             errors=errors,
+        )
+
+    if args.lower_levels_dist is not None:
+        try:
+            from scripts.lower_levels import validate_lower_levels_dist
+        except ImportError:
+            from lower_levels import validate_lower_levels_dist
+        ll_summary = validate_lower_levels_dist(args.lower_levels_dist, errors)
+        print(
+            f"Lower-level dist validation checked {ll_summary['assets_checked']} checksummed assets "
+            f"and {ll_summary['web_files_checked']} web-tier GeoJSON members."
         )
 
     print(

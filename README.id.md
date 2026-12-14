@@ -45,8 +45,9 @@ metadata/source.json                       # Informasi sumber data dan hasil val
 metadata/catalog.json                      # Indeks JSON seluruh 38 provinsi dan 514 kabupaten/kota
 notebooks/explore_boundaries.ipynb         # Notebook interaktif untuk membandingkan tiga tingkat detail
 scripts/
-├── ingest.py                              # Script untuk mengunduh, membersihkan, dan memproses data
-└── validate.py                            # Script pengujian geometri, topologi, dan kelengkapan atribut
+├── ingest.py                              # Script untuk mengunduh, membersihkan, dan memproses data (tingkat 01–05)
+├── lower_levels.py                        # Modul unduh, pembersihan topologi, dan pengemasan tingkat 04–05
+└── validate.py                            # Script pengujian geometri, topologi, metadata, dan arsip rilis
 CITATION.cff                               # Metadata sitasi repositori dan sumber resmi BIG
 ```
 
@@ -234,14 +235,23 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-# 1. Unduh data mentah BIG beserta metadata XML ke raw-data/, lalu bangun processed-data/ dan dist/
+# 1. Unduh data mentah BIG beserta metadata XML ke raw-data/, lalu bangun processed-data/ dan dist/ (tingkat 01–03)
 python scripts/ingest.py --download
+
+# (Opsional) Sertakan unduhan & pengemasan tingkat 04-subdistricts dan 05-villages ke dist/
+python scripts/ingest.py --download --include-lower-levels
+
+# (Opsional) Bangun hanya tingkat 04–05 menggunakan metadata/catalog.json yang sudah ada
+python scripts/ingest.py --download --lower-levels-only
 
 # (Opsional) Tambahkan --skip-dist jika hanya ingin membangun processed-data/ tanpa arsip rilis dist/
 python scripts/ingest.py --download --skip-dist
 
 # 2. Periksa geometri, topologi, dan kelengkapan seluruh 593 file GeoJSON
 python scripts/validate.py
+
+# (Opsional) Validasi juga arsip rilis tingkat 04–05 dan SHA256SUMS.txt di dist/
+python scripts/validate.py --lower-levels-dist dist
 ```
 
 ---

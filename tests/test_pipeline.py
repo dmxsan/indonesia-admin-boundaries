@@ -546,5 +546,204 @@ class TestDocumentationIntegrity(unittest.TestCase):
             self.assertGreater(checked_local, 0, f"Expected local links to be verified in {readme_name}")
 
 
+class TestLowerLevelsPipelineAndValidator(unittest.TestCase):
+    def _write_synthetic_lower_levels_inputs(self, raw_dir: Path, upper_catalog_path: Path) -> None:
+        upper_catalog = {
+            "edition": "Synthetic 2026",
+            "provinces": [
+                {
+                    "WADMPR": "Provinsi Alpha",
+                    "KDPPUM": "91",
+                    "province_only_path": "processed-data/high-detail/02-provinces/province-only/Provinsi_Alpha.geojson",
+                }
+            ],
+            "districts": [
+                {
+                    "WADMPR": "Provinsi Alpha",
+                    "WADMKK": "Kabupaten Alpha Satu",
+                    "KDPPUM": "91",
+                    "KDPKAB": "91.01",
+                    "high_detail_path": "processed-data/high-detail/03-districts/Kabupaten_Alpha_Satu.geojson",
+                }
+            ],
+        }
+        upper_catalog_path.parent.mkdir(parents=True, exist_ok=True)
+        upper_catalog_path.write_text(json.dumps(upper_catalog, indent=2), encoding="utf-8")
+
+        # 2 adjacent subdistricts, 4 adjacent villages + 1 unassigned polygon
+        v1 = Polygon([(100.0, -1.0), (100.5, -1.0), (100.5, -0.5), (100.0, -0.5), (100.0, -1.0)])
+        v2 = Polygon([(100.5, -1.0), (101.0, -1.0), (101.0, -0.5), (100.5, -0.5), (100.5, -1.0)])
+        v3 = Polygon([(100.0, -0.5), (100.5, -0.5), (100.5, 0.0), (100.0, 0.0), (100.0, -0.5)])
+        v4 = Polygon([(100.5, -0.5), (101.0, -0.5), (101.0, 0.0), (100.5, 0.0), (100.5, -0.5)])
+        unassigned = Polygon([(101.2, -0.5), (101.4, -0.5), (101.4, -0.3), (101.2, -0.3), (101.2, -0.5)])
+
+        kec_dir = raw_dir / "BATAS_KECAMATAN_AR"
+        des_dir = raw_dir / "BATAS_DESAKEL_AR"
+        kec_dir.mkdir(parents=True, exist_ok=True)
+        des_dir.mkdir(parents=True, exist_ok=True)
+
+        kec_fc = {
+            "type": "FeatureCollection",
+            "features": [
+                {
+                    "type": "Feature",
+                    "properties": {
+                        "OBJECTID": 1,
+                        "KDPPUM": "91",
+                        "KDPKAB": "91.01",
+                        "KDCPUM": "91.01.01",
+                        "WADMPR": "Provinsi Alpha",
+                        "WADMKK": "Kabupaten Alpha Satu",
+                        "WADMKC": "Kecamatan Selatan",
+                    },
+                    "geometry": shapely.geometry.mapping(shapely.union_all([v1, v2])),
+                },
+                {
+                    "type": "Feature",
+                    "properties": {
+                        "OBJECTID": 2,
+                        "KDPPUM": "91",
+                        "KDPKAB": "91.01",
+                        "KDCPUM": "91.01.02",
+                        "WADMPR": "Provinsi Alpha",
+                        "WADMKK": "Kabupaten Alpha Satu",
+                        "WADMKC": "Kecamatan Utara",
+                    },
+                    "geometry": shapely.geometry.mapping(shapely.union_all([v3, v4])),
+                },
+            ],
+        }
+        des_fc = {
+            "type": "FeatureCollection",
+            "features": [
+                {
+                    "type": "Feature",
+                    "properties": {
+                        "OBJECTID": 10,
+                        "KDPPUM": "91",
+                        "KDPKAB": "91.01",
+                        "KDCPUM": "91.01.01",
+                        "KDEPUM": "91.01.01.2001",
+                        "WADMPR": "Provinsi Alpha",
+                        "WADMKK": "Kabupaten Alpha Satu",
+                        "WADMKC": "Kecamatan Selatan",
+                        "WADMKD": "Desa Satu",
+                    },
+                    "geometry": shapely.geometry.mapping(v1),
+                },
+                {
+                    "type": "Feature",
+                    "properties": {
+                        "OBJECTID": 11,
+                        "KDPPUM": "91",
+                        "KDPKAB": "91.01",
+                        "KDCPUM": "91.01.01",
+                        "KDEPUM": "91.01.01.2002",
+                        "WADMPR": "Provinsi Alpha",
+                        "WADMKK": "Kabupaten Alpha Satu",
+                        "WADMKC": "Kecamatan Selatan",
+                        "WADMKD": "Desa Dua",
+                    },
+                    "geometry": shapely.geometry.mapping(v2),
+                },
+                {
+                    "type": "Feature",
+                    "properties": {
+                        "OBJECTID": 12,
+                        "KDPPUM": "91",
+                        "KDPKAB": "91.01",
+                        "KDCPUM": "91.01.02",
+                        "KDEPUM": "91.01.02.2001",
+                        "WADMPR": "Provinsi Alpha",
+                        "WADMKK": "Kabupaten Alpha Satu",
+                        "WADMKC": "Kecamatan Utara",
+                        "WADMKD": "Desa Tiga",
+                    },
+                    "geometry": shapely.geometry.mapping(v3),
+                },
+                {
+                    "type": "Feature",
+                    "properties": {
+                        "OBJECTID": 13,
+                        "KDPPUM": "91",
+                        "KDPKAB": "91.01",
+                        "KDCPUM": "91.01.02",
+                        "KDEPUM": "91.01.02.2002",
+                        "WADMPR": "Provinsi Alpha",
+                        "WADMKK": "Kabupaten Alpha Satu",
+                        "WADMKC": "Kecamatan Utara",
+                        "WADMKD": "Desa Empat",
+                    },
+                    "geometry": shapely.geometry.mapping(v4),
+                },
+                {
+                    "type": "Feature",
+                    "properties": {
+                        "OBJECTID": 14,
+                        "KDPPUM": "91",
+                        "KDPKAB": "",
+                        "KDCPUM": "",
+                        "KDEPUM": "",
+                        "WADMPR": "Provinsi Alpha",
+                        "WADMKK": "",
+                    },
+                    "geometry": shapely.geometry.mapping(unassigned),
+                },
+            ],
+        }
+        (kec_dir / "000000.geojson").write_text(json.dumps(kec_fc), encoding="utf-8")
+        (des_dir / "000000.geojson").write_text(json.dumps(des_fc), encoding="utf-8")
+
+    def test_lower_levels_only_build_and_validate(self) -> None:
+        import zipfile
+        import lower_levels
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            raw_dir = tmp_path / "raw-lower"
+            dist_dir = tmp_path / "dist"
+            upper_cat = tmp_path / "metadata" / "catalog.json"
+            self._write_synthetic_lower_levels_inputs(raw_dir, upper_cat)
+
+            rc = ingest.main(
+                [
+                    "--lower-levels-only",
+                    "--lower-levels-raw-dir",
+                    str(raw_dir),
+                    "--dist-dir",
+                    str(dist_dir),
+                    "--catalog-out",
+                    str(upper_cat),
+                    "--workers",
+                    "1",
+                ]
+            )
+            self.assertEqual(rc, 0)
+
+            # Readable paths inside split & web ZIPs
+            with zipfile.ZipFile(dist_dir / "official_05-villages_split-by-district.zip") as zf:
+                names = set(zf.namelist())
+                self.assertIn("05-villages/Provinsi_Alpha/Kabupaten_Alpha_Satu.geojson", names)
+                self.assertIn("05-villages/Provinsi_Alpha/_unassigned.geojson", names)
+
+            with zipfile.ZipFile(dist_dir / "high-detail_04-subdistricts_05-villages.zip") as zf:
+                names = set(zf.namelist())
+                self.assertIn("04-subdistricts/Provinsi_Alpha/Kabupaten_Alpha_Satu.geojson", names)
+                self.assertIn("05-villages/Provinsi_Alpha/Kabupaten_Alpha_Satu.geojson", names)
+
+            # Validator passes on clean dist
+            errors: list[str] = []
+            summary = lower_levels.validate_lower_levels_dist(dist_dir, errors)
+            self.assertEqual(errors, [])
+            self.assertEqual(summary["assets_checked"], 8)
+            self.assertEqual(summary["web_files_checked"], 4)
+
+            # Validator catches tampered checksum
+            (dist_dir / "catalog.json").write_text("{}\n", encoding="utf-8")
+            tamper_errors: list[str] = []
+            lower_levels.validate_lower_levels_dist(dist_dir, tamper_errors)
+            self.assertTrue(any("SHA-256 mismatch for catalog.json" in e for e in tamper_errors))
+
+
 if __name__ == "__main__":
     unittest.main()

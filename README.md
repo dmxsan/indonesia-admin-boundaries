@@ -43,8 +43,9 @@ metadata/source.json                       # Source provenance & topology checks
 metadata/catalog.json                      # Machine-readable index of 38 provinces & 514 districts
 notebooks/explore_boundaries.ipynb         # Interactive 3-tier comparison map
 scripts/
-├── ingest.py                              # Download, clean & build all tiers
-└── validate.py                            # Geometry, topology & metadata checks
+├── ingest.py                              # Download, clean & build all tiers (levels 01–05)
+├── lower_levels.py                        # BIG MapServer download, coverage build & packaging for 04–05
+└── validate.py                            # Geometry, topology, metadata & release checks
 CITATION.cff                               # Citation metadata (repo & BIG source)
 ```
 
@@ -220,14 +221,23 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-# 1. Download BIG archive + ISO metadata XML into raw-data/ and build processed-data/ + dist/
+# 1. Download BIG archive + ISO metadata XML into raw-data/ and build processed-data/ + dist/ (levels 01–03)
 python scripts/ingest.py --download
+
+# (Optional: include BIG MapServer levels 04-subdistricts and 05-villages into dist/)
+python scripts/ingest.py --download --include-lower-levels
+
+# (Optional: build only levels 04–05 using existing metadata/catalog.json)
+python scripts/ingest.py --download --lower-levels-only
 
 # (Optional: skip building dist/ release archives if you only need processed-data/)
 python scripts/ingest.py --download --skip-dist
 
 # 2. Validate all 593 GeoJSON files, topological coverage, and metadata parity
 python scripts/validate.py
+
+# (Optional: also validate level 04–05 release archives and SHA256SUMS.txt in dist/)
+python scripts/validate.py --lower-levels-dist dist
 ```
 
 ---

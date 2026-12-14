@@ -116,10 +116,38 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Number of worker threads for parallel component/release processing.",
     )
     parser.add_argument("--edition", default=None, help="Optional edition label override.")
+    parser.add_argument(
+        "--include-lower-levels",
+        action="store_true",
+        help="Also download/package BIG level 04 (subdistricts) and 05 (villages) into --dist-dir.",
+    )
+    parser.add_argument(
+        "--lower-levels-only",
+        action="store_true",
+        help="Build only level 04 (subdistricts) and 05 (villages) release packs using existing --catalog-out.",
+    )
+    parser.add_argument(
+        "--lower-levels-raw-dir",
+        type=Path,
+        default=None,
+        help="Raw batch folder for levels 04-05 (defaults to <raw-dir>/lower-levels).",
+    )
+    parser.add_argument(
+        "--lower-levels-service-url",
+        default="https://geoservices.big.go.id/rbi/rest/services/BATASWILAYAH",
+        help="BIG ArcGIS MapServer base URL for BATAS_KECAMATAN_AR and BATAS_DESAKEL_AR.",
+    )
+    parser.add_argument(
+        "--release-tag",
+        default="v2026.06",
+        help="GitHub release tag used for download URLs in unified dist/catalog.json.",
+    )
 
     args = parser.parse_args(argv)
-    if not args.build_catalog_only and args.input is None and not args.download:
-        parser.error("Provide --input PATH or --download.")
+    if not args.build_catalog_only and not args.lower_levels_only and args.input is None and not args.download:
+        parser.error("Provide --input PATH, --download, or --lower-levels-only.")
+    if args.build_catalog_only and args.lower_levels_only:
+        parser.error("--build-catalog-only cannot be combined with --lower-levels-only.")
     if args.build_catalog_only and args.edition is not None:
         parser.error("--edition cannot be combined with --build-catalog-only.")
     if args.precision < 0:
@@ -1227,10 +1255,39 @@ def build_catalog_from_processed(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_lower_levels(args: argparse.Namespace) -> None:
+    try:
+        from scripts.lower_levels import build_lower_levels_release, download_lower_level_layers
+    except ImportError:
+        from lower_levels import build_lower_levels_release, download_lower_level_layers
+
+    ll_raw = args.lower_levels_raw_dir or (args.raw_dir / "lower-levels")
+    if args.download:
+        download_lower_level_layers(
+            raw_dir=ll_raw,
+            service_url=args.lower_levels_service_url,
+            workers=min(3, args.workers),
+            force=args.force_download,
+        )
+    build_lower_levels_release(
+        raw_dir=ll_raw,
+        dist_dir=args.dist_dir,
+        upper_catalog_path=args.catalog_out,
+        detail_tol=args.detail_simplify_tolerance,
+        simple_tol=args.simplify_tolerance,
+        precision=args.precision,
+        workers=args.workers,
+        release_tag=args.release_tag,
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     if args.build_catalog_only:
         return build_catalog_from_processed(args)
+    if args.lower_levels_only:
+        _run_lower_levels(args)
+        return 0
 
     input_path = args.input
     metadata_xml_path = args.metadata_xml
@@ -1367,6 +1424,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     print(f"Metadata written to {args.metadata_out}", flush=True)
     print(f"Catalog written to {args.catalog_out}", flush=True)
+    if args.include_lower_levels and not args.skip_dist:
+        _run_lower_levels(args)
     return 0
 
 
