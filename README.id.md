@@ -6,6 +6,9 @@ Dataset batas wilayah administrasi Indonesia dalam format GeoJSON dan GeoPackage
 
 Seluruh batas diolah dari rilis resmi Badan Informasi Geospasial (BIG) edisi Juni 2026 ("Edisi Tahun 2026 Semester 1"). Cakupannya meliputi 38 provinsi, 514 kabupaten/kota, 7.432 rekaman sumber kecamatan, dan 84.503 rekaman sumber desa/kelurahan (83.536 berkode resmi pada tingkat olahan web).
 
+- **Peta Interaktif & Inspektur Kode:** Jelajahi seluruh 4 lapisan wilayah (provinsi, kabupaten/kota, kecamatan, desa/kelurahan) langsung di [**XLab Boundary Explorer**](https://lab.dmxsan.dev/indo-boundaries/).
+- **Mirror Akses Langsung (`04`–`05`):** File GeoJSON per kabupaten/kota untuk kecamatan dan desa/kelurahan juga tersedia tanpa arsip `.zip` di [**Hugging Face**](https://huggingface.co/datasets/dmxsan/indonesia-admin-boundaries).
+
 ---
 
 ## Tingkat detail data dan perbandingan visual
@@ -21,7 +24,7 @@ Dataset ini tersedia dalam tiga tingkat detail melalui dua jalur distribusi di G
 | Tingkat detail | Toleransi simplifikasi | Lokasi unduhan | Isi dan ukuran file | Cocok untuk |
 | --- | --- | --- | --- | --- |
 | 1. Official (tanpa simplifikasi) | `0°` (resolusi penuh dari sumber BIG, topologi sudah dibersihkan) | [Rilis GitHub v2026.06](https://github.com/dmxsan/indonesia-admin-boundaries/releases/tag/v2026.06) | Paket gabungan & terpisah tingkat `01`–`05` (518 MiB hingga 1,5 GiB) | Analisis di QGIS, PostGIS, dan DuckDB, perhitungan luas presisi, serta pemetaan garis pantai pulau kecil hingga skala submeter |
-| 2. High-Detail (detail tinggi) | `2e-05°` (sekitar 2,2 m, 6 angka desimal) | Git `main` ([folder high-detail](processed-data/high-detail)) untuk tingkat `02`–`03`; arsip ZIP Rilis `v2026.06` (~634 MiB) untuk tingkat `04`–`05` | 590 file GeoJSON di Git (maksimal 14,09 MB per file) + 1.040 file kecamatan/desa di arsip rilis | Peta tingkat provinsi, kabupaten/kota, kecamatan, hingga desa/kelurahan, akses langsung lewat URL, dan *overlay* citra satelit |
+| 2. High-Detail (detail tinggi) | `2e-05°` (sekitar 2,2 m, 6 angka desimal) | Git `main` ([folder high-detail](processed-data/high-detail)) untuk tingkat `02`–`03`; arsip ZIP Rilis `v2026.06` (~634 MiB) + [Hugging Face](https://huggingface.co/datasets/dmxsan/indonesia-admin-boundaries) untuk tingkat `04`–`05` | 590 file GeoJSON di Git (maksimal 14,09 MB per file) + 1.040 file kecamatan/desa di arsip rilis & HF | Peta tingkat provinsi, kabupaten/kota, kecamatan, hingga desa/kelurahan, akses langsung lewat URL, dan *overlay* citra satelit |
 | 3. Simplified (ringan untuk web) | `0.001°` (sekitar 111 m, 6 angka desimal) | Git `main` ([folder simplified](processed-data/simplified)) untuk tingkat `01`–`03`; arsip ZIP Rilis `v2026.06` (~454 MiB) untuk tingkat `04`–`05` | 3 file gabungan nasional di Git (6,3 MB, 7,4 MB, dan 13 MB) + 1.040 file kecamatan/desa di arsip rilis | Peta koroplet nasional dan peta web interaktif yang menampilkan banyak wilayah sekaligus |
 
 > Semua poligon di `simplified/` dan `high-detail/` disederhanakan bersamaan memakai `shapely.coverage_clean`, `coverage_simplify`, dan `coverage_union_all`. Garis batas antarwilayah tetap menyatu tanpa tumpang tindih dan tanpa celah sempit antarpoligon.

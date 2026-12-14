@@ -4,6 +4,9 @@
 
 Clean, reproducible GeoJSON and GeoPackage boundaries of Indonesia across all five administrative levels — from **national** down to **subdistricts (*kecamatan*)** and **villages (*desa/kelurahan*)** — derived from official **Badan Informasi Geospasial (BIG)** data (**June 2026 / *Edisi Tahun 2026 Semester 1*** — `38` provinces, `514` districts, `7,432` subdistrict source records, and `84,503` village source records / `83,536` coded in processed web tiers).
 
+- **Interactive Map & Code Inspector:** Browse all 4 administrative layers (provinces, districts, kecamatan, desa/kelurahan) live on [**XLab Boundary Explorer**](https://lab.dmxsan.dev/indo-boundaries/).
+- **Direct-Fetch Mirror (`04`–`05`):** Unzipped per-district GeoJSONs for subdistricts and villages are also mirrored on [**Hugging Face**](https://huggingface.co/datasets/dmxsan/indonesia-admin-boundaries) for 1-line HTTPS fetch without cloning release ZIPs.
+
 ---
 
 ## Resolution Tiers & Visual Comparison
@@ -19,7 +22,7 @@ Boundaries are distributed across **three resolution tiers** and **two GitHub ch
 | Tier | Simplification | Distribution | Contents & Sizes | Best for |
 | --- | --- | --- | --- | --- |
 | **1. Official Unsimplified** | `0°` (cleaned coverage, full source resolution) | [**GitHub Release `v2026.06`**](https://github.com/dmxsan/indonesia-admin-boundaries/releases/tag/v2026.06) | Levels `01`–`05` merged & split packs (`518 MiB – 1.5 GiB`) | QGIS, PostGIS, DuckDB, exact area calculations, sub-meter small-island coastlines |
-| **2. High-Detail** | `2e-05°` (~2.2 m, 6 decimal places) | Git `main` ([`processed-data/high-detail/`](processed-data/high-detail)) for `02`–`03`; Release `v2026.06` ZIP (`~634 MiB`) for `04`–`05` | 590 Git GeoJSONs (`<= 14.09 MB` each) + 1,040 subdistrict/village files in release ZIP | Regional, district, subdistrict & village maps, direct URL fetch, zoomed-in satellite overlays |
+| **2. High-Detail** | `2e-05°` (~2.2 m, 6 decimal places) | Git `main` ([`processed-data/high-detail/`](processed-data/high-detail)) for `02`–`03`; Release `v2026.06` ZIP (`~634 MiB`) + [Hugging Face](https://huggingface.co/datasets/dmxsan/indonesia-admin-boundaries) for `04`–`05` | 590 Git GeoJSONs (`<= 14.09 MB` each) + 1,040 subdistrict/village files in release ZIP & HF | Regional, district, subdistrict & village maps, direct URL fetch, zoomed-in satellite overlays |
 | **3. Simplified** | `0.001°` (~111 m, 6 decimal places) | Git `main` ([`processed-data/simplified/`](processed-data/simplified)) for `01`–`03`; Release `v2026.06` ZIP (`~454 MiB`) for `04`–`05` | 3 nationwide Git files (`6.3` / `7.4` / `13 MB`) + 1,040 subdistrict/village files in release ZIP | Fast nationwide choropleths & browser maps showing all provinces, districts, or local subdivisions |
 
 > All `simplified/` and `high-detail/` polygons are processed together with `shapely.coverage_clean`, `coverage_simplify`, and `coverage_union_all` — guaranteeing **zero overlapping shared borders** and **zero artificial interior sliver gaps**.
