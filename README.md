@@ -2,7 +2,7 @@
 
 <p align="center"><strong>English 🇬🇧</strong> | <a href="README.id.md">Bahasa Indonesia 🇮🇩</a></p>
 
-Clean, reproducible GeoJSON and GeoPackage boundaries of Indonesia from national down to kabupaten/kota level, derived from official **Badan Informasi Geospasial (BIG)** data (**June 2026 / *Edisi Tahun 2026 Semester 1*** — `38` provinces, `514` districts).
+Clean, reproducible GeoJSON and GeoPackage boundaries of Indonesia across all five administrative levels — from **national** down to **subdistricts (*kecamatan*)** and **villages (*desa/kelurahan*)** — derived from official **Badan Informasi Geospasial (BIG)** data (**June 2026 / *Edisi Tahun 2026 Semester 1*** — `38` provinces, `514` districts, `7,432` subdistrict source records, and `84,503` village source records / `83,536` coded in processed web tiers).
 
 ---
 
@@ -18,9 +18,9 @@ Boundaries are distributed across **three resolution tiers** and **two GitHub ch
 
 | Tier | Simplification | Distribution | Contents & Sizes | Best for |
 | --- | --- | --- | --- | --- |
-| **1. Official Unsimplified** | `0°` (~53.4M vertices, cleaned coverage) | [**GitHub Release `v2026.06`**](https://github.com/dmxsan/indonesia-admin-boundaries/releases/tag/v2026.06) | 7 release packs (`518 MiB – 1.5 GiB`) | QGIS, PostGIS, DuckDB, exact area calculations, sub-meter small-island coastlines |
-| **2. High-Detail** | `2e-05°` (~2.2 m, 6 decimal places) | Git `main` → [`processed-data/high-detail/`](processed-data/high-detail) | 590 GeoJSON files (`<= 14.09 MB` each) | Regional / district maps, direct URL fetch, zoomed-in satellite overlays |
-| **3. Simplified** | `0.001°` (~111 m, 6 decimal places) | Git `main` → [`processed-data/simplified/`](processed-data/simplified) | 3 nationwide files (`6.3 MB` / `7.4 MB` / `13 MB`) | Fast nationwide choropleths & browser maps showing all provinces or districts at once |
+| **1. Official Unsimplified** | `0°` (cleaned coverage, full source resolution) | [**GitHub Release `v2026.06`**](https://github.com/dmxsan/indonesia-admin-boundaries/releases/tag/v2026.06) | Levels `01`–`05` merged & split packs (`518 MiB – 1.5 GiB`) | QGIS, PostGIS, DuckDB, exact area calculations, sub-meter small-island coastlines |
+| **2. High-Detail** | `2e-05°` (~2.2 m, 6 decimal places) | Git `main` ([`processed-data/high-detail/`](processed-data/high-detail)) for `02`–`03`; Release `v2026.06` ZIP (`~634 MiB`) for `04`–`05` | 590 Git GeoJSONs (`<= 14.09 MB` each) + 1,040 subdistrict/village files in release ZIP | Regional, district, subdistrict & village maps, direct URL fetch, zoomed-in satellite overlays |
+| **3. Simplified** | `0.001°` (~111 m, 6 decimal places) | Git `main` ([`processed-data/simplified/`](processed-data/simplified)) for `01`–`03`; Release `v2026.06` ZIP (`~454 MiB`) for `04`–`05` | 3 nationwide Git files (`6.3` / `7.4` / `13 MB`) + 1,040 subdistrict/village files in release ZIP | Fast nationwide choropleths & browser maps showing all provinces, districts, or local subdivisions |
 
 > All `simplified/` and `high-detail/` polygons are processed together with `shapely.coverage_clean`, `coverage_simplify`, and `coverage_union_all` — guaranteeing **zero overlapping shared borders** and **zero artificial interior sliver gaps**.
 
@@ -88,9 +88,10 @@ To inspect and compare tiers interactively in Jupyter, open [notebooks/explore_b
 
 ### GIS & Cloud Workflows (QGIS, GEE & DuckDB)
 
-- **QGIS Desktop (No Download):** Load any `raw.githubusercontent.com/.../v2026.06/processed-data/.../*.geojson` URL via *Layer → Data Source Manager → Vector → Protocol: HTTP(S), cloud, etc.*. To stream a single Official (`0°`) region directly from GitHub Release `v2026.06` without downloading the full archive, choose *Source Type: File* (so QGIS doesn't prepend a second `/vsicurl/`) and paste:
+- **QGIS Desktop (No Download):** Load any `raw.githubusercontent.com/.../v2026.06/processed-data/.../*.geojson` URL via *Layer → Data Source Manager → Vector → Protocol: HTTP(S), cloud, etc.*. To stream a single Official (`0°`) region — including subdistricts or villages — directly from GitHub Release `v2026.06` without downloading the full archive, choose *Source Type: File* (so QGIS doesn't prepend a second `/vsicurl/`) and paste:
   ```text
   /vsizip//vsicurl/https://github.com/dmxsan/indonesia-admin-boundaries/releases/download/v2026.06/official_03-districts_split-by-district.zip/03-districts/Kota_Surakarta.geojson
+  /vsizip//vsicurl/https://github.com/dmxsan/indonesia-admin-boundaries/releases/download/v2026.06/official_05-villages_split-by-district.zip/05-villages/Jawa_Tengah/Kota_Surakarta.geojson
   ```
 - **Google Earth Engine (Python API):** Load a district or province High-Detail GeoJSON (`≲ 8 MB` on disk to stay safely under GEE's `10 MiB` serialized HTTP payload limit) straight into `ee.FeatureCollection(requests.get(url).json())` without uploading a Table asset:
   ```python
@@ -113,31 +114,45 @@ To inspect and compare tiers interactively in Jupyter, open [notebooks/explore_b
 
 ---
 
-## Official Unsimplified Releases (`v2026.06`)
+## Official & Lower-Level Releases (`v2026.06`)
 
-Because BIG's full-resolution nationwide GeoJSONs exceed GitHub's `100 MB` Git file limit, **100% unsimplified** BIG June 2026 boundaries are published as release assets on [**GitHub Release `v2026.06`**](https://github.com/dmxsan/indonesia-admin-boundaries/releases/tag/v2026.06) (all strictly `< 2 GiB` per file).
+Because BIG's full-resolution nationwide GeoJSONs and lower-level (`04-subdistricts` & `05-villages`) packs exceed GitHub's `100 MB` Git file limit, they are published as clean, unified release assets on [**GitHub Release `v2026.06`**](https://github.com/dmxsan/indonesia-admin-boundaries/releases/tag/v2026.06) (all strictly `< 2 GiB` per file).
 
-### 1. All-in-One GeoPackage *(Recommended for QGIS, Python, DuckDB & PostGIS)*
+### 1. All-in-One GeoPackage *(Levels 01–03 — Recommended for QGIS, Python, DuckDB & PostGIS)*
 
 | Asset | Contents | Size |
 | --- | --- | --- |
-| `official_all-levels_indonesia.gpkg.zip` | Single GeoPackage with all 3 merged layers (`country`, `provinces`, `districts`) and SQLite spatial index | `~1.5 GiB` |
+| `official_all-levels_indonesia.gpkg.zip` | Single GeoPackage with merged `country`, `provinces`, and `districts` layers and SQLite spatial index | `~1.5 GiB` |
 
-### 2. Merged Nationwide GeoJSONs *(1 single file containing all features across Indonesia)*
+### 2. Full-Resolution Merged GeoJSONs *(1 single nationwide file per level)*
 
 | Asset | Contents | Size |
 | --- | --- | --- |
 | `official_01-national_indonesia_merged.geojson.gz` | Indonesia national outline (`1` feature) | `~518 MiB` |
 | `official_02-provinces_merged.geojson.gz` | All `38` provinces merged into one GeoJSON | `~527 MiB` |
 | `official_03-districts_merged.geojson.gz` | All `514` districts merged into one GeoJSON | `~567 MiB` |
+| `official_04-subdistricts_merged.geojson.gz` | All `7,432` subdistrict (*kecamatan*) source records | `~761 MiB` |
+| `official_05-villages_merged.geojson.gz` | All `84,503` village (*desa/kelurahan*) source records | `~1.1 GiB` |
 
-### 3. Split Per-Region GeoJSONs *(individual per-province / per-district `.geojson` files inside `.zip`)*
+### 3. Full-Resolution Split Archives *(individual human-readable `.geojson` files inside `.zip`)*
 
 | Asset | Contents | Size |
 | --- | --- | --- |
-| `official_02-provinces_split-by-province.zip` | `38` individual files (`02-provinces/province-only/<Province>.geojson`) | `~527 MiB` |
-| `official_02-provinces_split-with-districts.zip` | `38` individual files (`02-provinces/with-districts/<Province>.geojson`) | `~567 MiB` |
-| `official_03-districts_split-by-district.zip` | `514` individual files (`03-districts/<District>.geojson`) | `~567 MiB` |
+| `official_02-provinces_split-by-province.zip` | `38` files (`02-provinces/province-only/<Province>.geojson`) | `~527 MiB` |
+| `official_02-provinces_split-with-districts.zip` | `38` files (`02-provinces/with-districts/<Province>.geojson`) | `~567 MiB` |
+| `official_03-districts_split-by-district.zip` | `514` files (`03-districts/<District>.geojson`) | `~567 MiB` |
+| `official_04-subdistricts_split-by-district.zip` | Split by district (`04-subdistricts/<Province>/<District>.geojson`) | `~710 MiB` |
+| `official_05-villages_split-by-district.zip` | Split by district (`05-villages/<Province>/<District>.geojson`) | `~1.03 GiB` |
+
+### 4. Web-Ready Processed Tiers *(Levels 04–05)* & Release Metadata
+
+| Asset | Contents | Size |
+| --- | --- | --- |
+| `high-detail_04-subdistricts_05-villages.zip` | `2e-05°` tier (`04-subdistricts/<Province>/<District>.geojson` & `05-villages/<Province>/<District>.geojson`) | `~634 MiB` |
+| `simplified_04-subdistricts_05-villages.zip` | `0.001°` tier (same folder structure) | `~454 MiB` |
+| `catalog.json` | Unified lookup mapping Kemendagri codes, province/district names, and archive member paths across all 5 levels | `~852 KiB` |
+| `metadata_validation-reports.zip` | Source manifest and regional geometry/coverage validation reports | `~487 KiB` |
+| `SHA256SUMS.txt` | Release-wide SHA-256 checksums for all 15 assets above | `~1.6 KiB` |
 
 ### Reading & Verifying Release Assets
 
@@ -156,6 +171,11 @@ seribu = gpd.read_file(
     "zip://official_03-districts_split-by-district.zip!03-districts/Administrasi_Kepulauan_Seribu.geojson"
 )
 
+# Read all official villages (desa/kelurahan) for one district without unpacking the full archive
+solo_villages = gpd.read_file(
+    "zip://official_05-villages_split-by-district.zip!05-villages/Jawa_Tengah/Kota_Surakarta.geojson"
+)
+
 # Or query by bounding box from the GeoPackage
 bbox_df = gpd.read_file(
     "zip://official_all-levels_indonesia.gpkg.zip",
@@ -172,17 +192,21 @@ bbox_df = gpd.read_file(
 
 | Property | Level | Description |
 | --- | --- | --- |
-| `WADMPR` | Province & District | Official province name |
-| `WADMKK` | District | Official kabupaten/kota name |
-| `KDPPUM` | Province & District | Ministry of Home Affairs (Kemendagri / PUM) province code |
-| `KDPKAB` | District | Kemendagri / PUM kabupaten/kota code |
+| `WADMPR` | Province & below | Official province name |
+| `WADMKK` | District & below | Official kabupaten/kota name |
+| `WADMKC` | Subdistrict & Village | Official kecamatan name *(levels 04–05)* |
+| `WADMKD` | Village | Official desa/kelurahan name *(level 05)* |
+| `KDPPUM` | Province & below | Ministry of Home Affairs (Kemendagri / PUM) province code |
+| `KDPKAB` | District & below | Kemendagri / PUM kabupaten/kota code |
+| `KDCPUM` | Subdistrict & Village | Kemendagri / PUM kecamatan code *(levels 04–05)* |
+| `KDEPUM` | Village | Kemendagri / PUM desa/kelurahan code *(level 05)* |
 | `KDPBPS` | Province & District | BPS province code *(nullable in BIG 2026 source)* |
 | `KDBBPS` | District | BPS kabupaten/kota code *(nullable in BIG 2026 source)* |
 | `name`, `iso_a2`, `iso_a3` | Country (`indonesia.geojson`) | `Indonesia`, `ID`, `IDN` |
 
 ### Dataset Notes (`v2026.06` vs. `v2023.09` Baseline)
 
-- **Exact 2026 counts:** **`38` provinces** and **`514` kabupaten/kota**. `21` non-district water/maritime polygons with null `WADMKK` in the raw BIG layer are excluded and logged in [`metadata/source.json`](metadata/source.json).
+- **Exact 2026 counts:** **`38` provinces**, **`514` kabupaten/kota**, **`7,432` subdistrict source records**, and **`84,503` village source records** (`83,536` coded in processed web tiers). In levels 01–03, `21` non-district water/maritime polygons with null `WADMKK` are excluded and logged in [`metadata/source.json`](metadata/source.json). In levels 04–05, unallocated/uncoded BIG polygons are preserved under `<Province>/_unassigned*.geojson`.
 - **2026 official naming updates from BIG:** Reflects current official names (e.g., `Daerah_Khusus_Ibukota_Jakarta`, `Administrasi_Kepulauan_Seribu`, `Kota_Administrasi_Jakarta_*`, `Kota_Padangsidimpuan`, `Kota_Tanjungbalai`, `Mukomuko`, `Toli-Toli`), and eliminates earlier `None.geojson` / merged-name artifacts. The untouched 2023 dataset remains preserved under Git tag `v2023.09`.
 - **Duplicate district names:** If two provinces share a district name, files in `high-detail/03-districts/` are automatically disambiguated as `<WADMKK>__<WADMPR>.geojson`.
 - **RFC 7946 compliant:** 2D WGS84 (`EPSG:4326`) coordinates, counter-clockwise exterior rings, valid geometries, and coverage validation recorded in [`metadata/source.json`](metadata/source.json).
