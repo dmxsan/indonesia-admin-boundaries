@@ -208,6 +208,8 @@ bbox_df = gpd.read_file(
 | `KDBBPS` | District | BPS kabupaten/kota code *(nullable in BIG 2026 source)* |
 | `name`, `iso_a2`, `iso_a3` | Country (`indonesia.geojson`) | `Indonesia`, `ID`, `IDN` |
 
+The companion [indonesia-kodepos repository](https://github.com/dmxsan/indonesia-kodepos) keeps the postcode lookup and its audit. Join it to the village layer from `v2026.06` using `KDEPUM`.
+
 ### Dataset Notes (`v2026.06` vs. `v2023.09` Baseline)
 
 - **Exact 2026 counts:** **`38` provinces**, **`514` kabupaten/kota**, **`7,432` subdistrict source records**, and **`84,503` village source records** (`83,536` coded in processed web tiers). In levels 01–03, `21` non-district water/maritime polygons with null `WADMKK` are excluded and logged in [`metadata/source.json`](metadata/source.json). In levels 04–05, unallocated/uncoded BIG polygons are preserved under `<Province>/_unassigned*.geojson`.

@@ -218,6 +218,8 @@ bbox_df = gpd.read_file(
 | `KDBBPS` | Kabupaten/kota | Kode wilayah kabupaten/kota BPS (bisa bernilai `null` pada data sumber BIG 2026) |
 | `name`, `iso_a2`, `iso_a3` | Nasional (`indonesia.geojson`) | `Indonesia`, `ID`, dan `IDN` |
 
+Repositori pendamping [indonesia-kodepos](https://github.com/dmxsan/indonesia-kodepos) menyimpan data kode pos dan auditnya. Gunakan `KDEPUM` untuk menggabungkannya dengan lapisan desa dan kelurahan dari rilis `v2026.06`.
+
 ### Catatan dataset (`v2026.06` dibanding `v2023.09`)
 
 Berikut perubahan utama dan standar kualitas pada rilis Juni 2026:
