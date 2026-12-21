@@ -7,7 +7,7 @@ Dataset batas wilayah administrasi Indonesia dalam format GeoJSON dan GeoPackage
 Seluruh batas diolah dari rilis resmi Badan Informasi Geospasial (BIG) edisi Juni 2026 ("Edisi Tahun 2026 Semester 1"). Cakupannya meliputi 38 provinsi, 514 kabupaten/kota, 7.432 rekaman sumber kecamatan, dan 84.503 rekaman sumber desa/kelurahan (83.536 berkode resmi pada tingkat olahan web).
 
 - **Peta Interaktif & Inspektur Kode:** Jelajahi seluruh 4 lapisan wilayah (provinsi, kabupaten/kota, kecamatan, desa/kelurahan) langsung di [**XLab Boundary Explorer**](https://lab.dmxsan.dev/indo-boundaries/).
-- **Mirror Akses Langsung (`04`–`05`):** File GeoJSON per kabupaten/kota untuk kecamatan dan desa/kelurahan juga tersedia tanpa arsip `.zip` di [**Hugging Face**](https://huggingface.co/datasets/dmxsan/indonesia-admin-boundaries).
+- **Mirror Akses Langsung (`04`–`05`) & GeoParquet:** File GeoJSON per kabupaten/kota untuk kecamatan dan desa/kelurahan, serta GeoParquet `05-villages` (`geoparquet/05-villages-high-detail-v2026.06.parquet`) dan tabel kode pos desa (`data/village-postcodes-v2026.06.parquet`), tersedia di [**Hugging Face**](https://huggingface.co/datasets/dmxsan/indonesia-admin-boundaries) untuk akses HTTPS atau kueri DuckDB tanpa mengunduh arsip `.zip`.
 
 ---
 

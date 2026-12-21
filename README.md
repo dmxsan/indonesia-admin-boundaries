@@ -5,7 +5,7 @@
 Clean, reproducible GeoJSON and GeoPackage boundaries of Indonesia across all five administrative levels — from **national** down to **subdistricts (*kecamatan*)** and **villages (*desa/kelurahan*)** — derived from official **Badan Informasi Geospasial (BIG)** data (**June 2026 / *Edisi Tahun 2026 Semester 1*** — `38` provinces, `514` districts, `7,432` subdistrict source records, and `84,503` village source records / `83,536` coded in processed web tiers).
 
 - **Interactive Map & Code Inspector:** Browse all 4 administrative layers (provinces, districts, kecamatan, desa/kelurahan) live on [**XLab Boundary Explorer**](https://lab.dmxsan.dev/indo-boundaries/).
-- **Direct-Fetch Mirror (`04`–`05`):** Unzipped per-district GeoJSONs for subdistricts and villages are also mirrored on [**Hugging Face**](https://huggingface.co/datasets/dmxsan/indonesia-admin-boundaries) for 1-line HTTPS fetch without cloning release ZIPs.
+- **Direct-Fetch Mirror (`04`–`05`) & GeoParquet:** Unzipped per-district GeoJSONs for subdistricts and villages, plus the joined `05-villages` GeoParquet (`geoparquet/05-villages-high-detail-v2026.06.parquet`) and village postcode table (`data/village-postcodes-v2026.06.parquet`), are mirrored on [**Hugging Face**](https://huggingface.co/datasets/dmxsan/indonesia-admin-boundaries) for 1-line HTTPS or DuckDB queries without cloning release ZIPs.
 
 ---
 
