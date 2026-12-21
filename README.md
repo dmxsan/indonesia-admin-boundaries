@@ -208,7 +208,7 @@ bbox_df = gpd.read_file(
 | `KDBBPS` | District | BPS kabupaten/kota code *(nullable in BIG 2026 source)* |
 | `name`, `iso_a2`, `iso_a3` | Country (`indonesia.geojson`) | `Indonesia`, `ID`, `IDN` |
 
-The companion [indonesia-kodepos repository](https://github.com/dmxsan/indonesia-kodepos) keeps the postcode lookup and its audit. Join it to the village layer from `v2026.06` using `KDEPUM`.
+The companion [indonesia-kodepos repository](https://github.com/dmxsan/indonesia-kodepos) ([Release `v2026.12`](https://github.com/dmxsan/indonesia-kodepos/releases/tag/v2026.12)) keeps the postcode lookup and its audit. Join it to the village layer from `v2026.06` using `KDEPUM`, or search postcodes live on [XLab Boundary Explorer](https://lab.dmxsan.dev/indo-boundaries/).
 
 ### Dataset Notes (`v2026.06` vs. `v2023.09` Baseline)
 
