@@ -56,18 +56,18 @@ CITATION.cff                               # Metadata sitasi repositori dan sumb
 
 ---
 
-## Cara pakai cepat (akses langsung dari Git `main`)
+## Cara pakai cepat (akses langsung, terkunci di `v2026.06`)
 
 Kamu bisa memanggil semua file di folder `processed-data/` langsung lewat `raw.githubusercontent.com` tanpa mengunduh atau menyalin repositori ini.
 
-> Tips mengunci versi data: ganti `/main/` menjadi `/v2026.06/` pada URL `raw.githubusercontent.com` di bawah. Dengan begitu, aplikasimu tetap memakai edisi Juni 2026 saat ada pembaruan baru.
+> Tips versi terbaru: contoh di bawah dikunci ke `/v2026.06/` agar proyekmu tetap memakai edisi Juni 2026. Ganti `/v2026.06/` menjadi `/main/` jika ingin selalu mengikuti rilis terbaru.
 
 ### Python (`geopandas`)
 
 ```python
 import geopandas as gpd
 
-BASE = "https://raw.githubusercontent.com/dmxsan/indonesia-admin-boundaries/main/processed-data"
+BASE = "https://raw.githubusercontent.com/dmxsan/indonesia-admin-boundaries/v2026.06/processed-data"
 
 # Peta nasional ringan agar cepat dimuat (0.001° simplified)
 provinces = gpd.read_file(f"{BASE}/simplified/02-provinces/indonesia_provinces.geojson")
@@ -79,7 +79,7 @@ jateng_districts = gpd.read_file(f"{BASE}/high-detail/02-provinces/with-district
 ### JavaScript (`fetch`)
 
 ```javascript
-const BASE = "https://raw.githubusercontent.com/dmxsan/indonesia-admin-boundaries/main/processed-data";
+const BASE = "https://raw.githubusercontent.com/dmxsan/indonesia-admin-boundaries/v2026.06/processed-data";
 
 // Seluruh 514 kabupaten/kota untuk peta koroplet nasional (sekitar 13 MB)
 const districtsRes = await fetch(`${BASE}/simplified/03-districts/indonesia_districts.geojson`);

@@ -54,18 +54,18 @@ CITATION.cff                               # Citation metadata (repo & BIG sourc
 
 ---
 
-## Quick Usage (Direct Fetch from Git `main`)
+## Quick Usage (Direct Fetch, Pinned to `v2026.06`)
 
 Fetch any file in `processed-data/` directly via `raw.githubusercontent.com` without cloning the repository:
 
-> **Tip (Pinning a specific release):** Replace `/main/` with `/v2026.06/` in any `raw.githubusercontent.com` URL below to lock your application to the immutable June 2026 edition.
+> **Tip (Tracking the latest edition):** These examples pin `/v2026.06/` so your projects stay locked to the immutable June 2026 edition. Replace `/v2026.06/` with `/main/` if you always want the latest release.
 
 ### Python (`geopandas`)
 
 ```python
 import geopandas as gpd
 
-BASE = "https://raw.githubusercontent.com/dmxsan/indonesia-admin-boundaries/main/processed-data"
+BASE = "https://raw.githubusercontent.com/dmxsan/indonesia-admin-boundaries/v2026.06/processed-data"
 
 # Fast nationwide map (0.001° simplified)
 provinces = gpd.read_file(f"{BASE}/simplified/02-provinces/indonesia_provinces.geojson")
@@ -77,7 +77,7 @@ jateng_districts = gpd.read_file(f"{BASE}/high-detail/02-provinces/with-district
 ### JavaScript (`fetch`)
 
 ```javascript
-const BASE = "https://raw.githubusercontent.com/dmxsan/indonesia-admin-boundaries/main/processed-data";
+const BASE = "https://raw.githubusercontent.com/dmxsan/indonesia-admin-boundaries/v2026.06/processed-data";
 
 // All 514 districts for nationwide choropleth (~13 MB)
 const districtsRes = await fetch(`${BASE}/simplified/03-districts/indonesia_districts.geojson`);
