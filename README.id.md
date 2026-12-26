@@ -7,7 +7,7 @@ Dataset batas wilayah administrasi Indonesia dalam format GeoJSON dan GeoPackage
 Seluruh batas diolah dari rilis resmi Badan Informasi Geospasial (BIG) edisi Juni 2026 ("Edisi Tahun 2026 Semester 1"). Cakupannya meliputi 38 provinsi, 514 kabupaten/kota, 7.432 rekaman sumber kecamatan, dan 84.503 rekaman sumber desa/kelurahan (83.536 berkode resmi pada tingkat olahan web).
 
 - **Peta Interaktif & Inspektur Kode:** Jelajahi seluruh 4 lapisan wilayah (provinsi, kabupaten/kota, kecamatan, desa/kelurahan) langsung di [**XLab Boundary Explorer**](https://lab.dmxsan.dev/indo-boundaries/).
-- **Mirror Akses Langsung (`04`–`05`) & GeoParquet:** File GeoJSON per kabupaten/kota untuk kecamatan dan desa/kelurahan, serta GeoParquet `05-villages` (`geoparquet/05-villages-high-detail-v2026.06.parquet`) dan tabel kode pos desa (`data/village-postcodes-v2026.06.parquet`), tersedia di [**Hugging Face**](https://huggingface.co/datasets/dmxsan/indonesia-admin-boundaries) untuk akses HTTPS atau kueri DuckDB tanpa mengunduh arsip `.zip`.
+- **Mirror Akses Langsung (`04`-`05`) & Paket GeoParquet 1.1:** File GeoJSON per kabupaten/kota untuk kecamatan dan desa/kelurahan, paket kanonik 10 file GeoParquet 1.1 (`geoparquet/*-v2026.06.parquet`), serta tabel kode pos desa (`data/village-postcodes-v2026.06.parquet`) tersedia di [**Hugging Face**](https://huggingface.co/datasets/dmxsan/indonesia-admin-boundaries) untuk akses HTTPS langsung atau kueri DuckDB tanpa mengunduh arsip `.zip`.
 
 ---
 
@@ -48,9 +48,10 @@ metadata/source.json                       # Informasi sumber data dan hasil val
 metadata/catalog.json                      # Indeks JSON seluruh 38 provinsi dan 514 kabupaten/kota
 notebooks/explore_boundaries.ipynb         # Notebook interaktif untuk membandingkan tiga tingkat detail
 scripts/
-├── ingest.py                              # Script untuk mengunduh, membersihkan, dan memproses data (tingkat 01–05)
-├── lower_levels.py                        # Modul unduh, pembersihan topologi, dan pengemasan tingkat 04–05
-└── validate.py                            # Script pengujian geometri, topologi, metadata, dan arsip rilis
+├── geoparquet.py                          # Script ekspor paket kanonik 10 file GeoParquet 1.1 dan manifest
+├── ingest.py                              # Script untuk mengunduh, membersihkan, dan memproses data (tingkat 01-05)
+├── lower_levels.py                        # Modul unduh, pembersihan topologi, dan pengemasan tingkat 04-05
+└── validate.py                            # Script pengujian geometri, topologi, metadata, arsip rilis, dan GeoParquet
 CITATION.cff                               # Metadata sitasi repositori dan sumber resmi BIG
 ```
 
@@ -109,16 +110,43 @@ Kamu bisa memakai data batas wilayah ini langsung di beberapa perangkat GIS dan 
   url = "https://raw.githubusercontent.com/dmxsan/indonesia-admin-boundaries/v2026.06/processed-data/high-detail/02-provinces/with-districts/Jawa_Tengah.geojson"
   roi = ee.FeatureCollection(requests.get(url).json())
   ```
-- DuckDB Spatial: jalankan kueri spasial langsung lewat HTTPS tanpa menyimpan file ke penyimpanan lokal:
+- DuckDB Spatial (GeoParquet 1.1 dan GeoJSON lewat HTTPS): jalankan kueri spasial langsung dari Hugging Face dengan pemangkasan *row group* lewat kolom `bbox` dan atribut (kolom geometri bernama `geometry`):
   ```sql
   INSTALL httpfs;
   LOAD httpfs;
   INSTALL spatial;
   LOAD spatial;
 
-  SELECT WADMPR, WADMKK
-  FROM ST_Read('https://raw.githubusercontent.com/dmxsan/indonesia-admin-boundaries/v2026.06/processed-data/high-detail/02-provinces/with-districts/Jawa_Tengah.geojson');
+  -- Kueri spasial dan atribut terpangkas pada 84.502 desa/kelurahan detail tinggi
+  SELECT WADMPR, WADMKK, WADMKC, WADMKD, KDEPUM, postcode, geometry
+  FROM read_parquet('https://huggingface.co/datasets/dmxsan/indonesia-admin-boundaries/resolve/main/geoparquet/05-villages-high-detail-v2026.06.parquet')
+  WHERE bbox.xmax >= 110.78
+    AND bbox.xmin <= 110.86
+    AND bbox.ymax >= -7.60
+    AND bbox.ymin <= -7.53;
+
+  -- Atau cari berdasarkan kode pos tanpa mengunduh seluruh 29 row group
+  SELECT WADMPR, WADMKK, WADMKC, WADMKD, KDEPUM, postcode, geometry
+  FROM read_parquet('https://huggingface.co/datasets/dmxsan/indonesia-admin-boundaries/resolve/main/geoparquet/05-villages-high-detail-v2026.06.parquet')
+  WHERE postcode = '57561';
   ```
+
+### Paket Kanonik 10 File GeoParquet 1.1 (`v2026.06`)
+
+Seluruh 10 file GeoParquet 1.1 memakai kompresi `ZSTD`, geometri `WKB` 2D `EPSG:4326` pada kolom `geometry`, struktur *covering* `bbox` (`xmin`, `ymin`, `xmax`, `ymax`), pengurutan berdasarkan kode wilayah Kemendagri, serta pemecahan multi-*row group* untuk tingkat `03`-`05`. Tingkat `02`-`05` selalu menyertakan `WADMPR` terisi penuh, dan tingkat `05` menyertakan hasil *left join* `postcode` serta `postcode_source` dari `indonesia-kodepos`.
+
+| File (`geoparquet/...`) | Tingkat | Detail | Baris | Row Group | Ukuran |
+| --- | --- | --- | --- | --- | --- |
+| `01-national-simplified-v2026.06.parquet` | `01` | `simplified` | `1` | `1` | `3.82 MiB` |
+| `01-national-official-v2026.06.parquet` | `01` | `official` | `1` | `1` | `585.15 MiB` |
+| `02-provinces-simplified-v2026.06.parquet` | `02` | `simplified` | `38` | `1` | `4.54 MiB` |
+| `02-provinces-high-detail-v2026.06.parquet` | `02` | `high-detail` | `38` | `1` | `92.50 MiB` |
+| `02-provinces-official-v2026.06.parquet` | `02` | `official` | `38` | `1` | `594.84 MiB` |
+| `03-districts-simplified-v2026.06.parquet` | `03` | `simplified` | `514` | `5` | `7.18 MiB` |
+| `03-districts-high-detail-v2026.06.parquet` | `03` | `high-detail` | `514` | `5` | `116.80 MiB` |
+| `03-districts-official-v2026.06.parquet` | `03` | `official` | `514` | `5` | `640.07 MiB` |
+| `04-subdistricts-high-detail-v2026.06.parquet` | `04` | `high-detail` | `7,285` | `8` | `552.52 MiB` |
+| `05-villages-high-detail-v2026.06.parquet` | `05` | `high-detail` | `84,502` | `29` | `741.06 MiB` |
 
 ---
 
@@ -224,7 +252,7 @@ Repositori pendamping [indonesia-kodepos](https://github.com/dmxsan/indonesia-ko
 
 Berikut perubahan utama dan standar kualitas pada rilis Juni 2026:
 
-- jumlah wilayah mengikuti data resmi 2026, yaitu 38 provinsi, 514 kabupaten/kota, 7.432 rekaman sumber kecamatan, dan 84.503 rekaman sumber desa/kelurahan (83.536 berkode resmi pada tingkat olahan web). Pada tingkat 01–03, sebanyak 21 poligon perairan dengan nilai `WADMKK` kosong (`null`) disaring keluar dan dicatat di [laporan sumber dan topologi `metadata/source.json`](metadata/source.json). Pada tingkat 04–05, area sumber BIG yang belum teralokasi disimpan di `<Province>/_unassigned*.geojson`.
+- jumlah wilayah dan rekonsiliasi desa mengikuti data resmi 2026: 38 provinsi, 514 kabupaten/kota, 7.432 rekaman sumber kecamatan (7.285 pada GeoParquet detail tinggi), dan 84.503 rekaman sumber desa/kelurahan. Pada tingkat 01-03, sebanyak 21 poligon perairan dengan nilai `WADMKK` kosong (`null`) disaring keluar dan dicatat di [laporan sumber dan topologi `metadata/source.json`](metadata/source.json). Pada tingkat 05, sebanyak 84.503 rekaman sumber BIG terekonsiliasi menjadi 84.502 poligon valid detail tinggi (1 sliver `OBJECTID 18254` dihapus saat pembersihan geometri), 83.536 poligon berkode (966 poligon tanpa kode menyimpan `KDEPUM` bernilai `null`), dan 83.529 kode `KDEPUM` unik (7 poligon dengan `KDEPUM` ganda tetap dipertahankan saat *left join* banyak-ke-satu dengan `indonesia-kodepos`, dengan 3 entri relokasi memiliki `postcode` bernilai `null`). Pada tingkat 04-05, area sumber BIG yang belum teralokasi disimpan di `<Province>/_unassigned*.geojson`.
 - penamaan wilayah mengikuti nomenklatur resmi BIG 2026, misalnya `Daerah_Khusus_Ibukota_Jakarta`, `Administrasi_Kepulauan_Seribu`, `Kota_Administrasi_Jakarta_*`, `Kota_Padangsidimpuan`, `Kota_Tanjungbalai`, `Mukomuko`, dan `Toli-Toli`. Anomali rilis lama seperti `None.geojson` dan nama wilayah yang tergabung sudah dibersihkan. Data versi 2023 tetap bisa kamu akses melalui tag Git `v2023.09`.
 - nama kabupaten/kota yang kembar di dua provinsi dipisahkan otomatis. File di dalam `high-detail/03-districts/` memakai format `<WADMKK>__<WADMPR>.geojson` agar tidak saling menimpa.
 - seluruh GeoJSON mematuhi standar RFC 7946. Data memakai koordinat 2D WGS84 (`EPSG:4326`), urutan titik poligon luar berlawanan arah jarum jam, geometri valid, dan validasi topologi yang tercatat di [catatan sumber `metadata/source.json`](metadata/source.json).
@@ -255,8 +283,12 @@ python scripts/ingest.py --download --skip-dist
 # 2. Periksa geometri, topologi, dan kelengkapan seluruh 593 file GeoJSON
 python scripts/validate.py
 
-# (Opsional) Validasi juga arsip rilis tingkat 04–05 dan SHA256SUMS.txt di dist/
+# (Opsional) Validasi juga arsip rilis tingkat 04-05 dan SHA256SUMS.txt di dist/
 python scripts/validate.py --lower-levels-dist dist
+
+# 3. Bangun dan validasi paket kanonik 10 file GeoParquet 1.1 ke dist/geoparquet/
+python scripts/geoparquet.py --output-dir dist/geoparquet --kodepos-csv ../indonesia-kodepos/data/kodepos.csv
+python scripts/validate.py --geoparquet-dir dist/geoparquet --require-all-geoparquet
 ```
 
 ---

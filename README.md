@@ -5,7 +5,7 @@
 Clean, reproducible GeoJSON and GeoPackage boundaries of Indonesia across all five administrative levels — from **national** down to **subdistricts (*kecamatan*)** and **villages (*desa/kelurahan*)** — derived from official **Badan Informasi Geospasial (BIG)** data (**June 2026 / *Edisi Tahun 2026 Semester 1*** — `38` provinces, `514` districts, `7,432` subdistrict source records, and `84,503` village source records / `83,536` coded in processed web tiers).
 
 - **Interactive Map & Code Inspector:** Browse all 4 administrative layers (provinces, districts, kecamatan, desa/kelurahan) live on [**XLab Boundary Explorer**](https://lab.dmxsan.dev/indo-boundaries/).
-- **Direct-Fetch Mirror (`04`–`05`) & GeoParquet:** Unzipped per-district GeoJSONs for subdistricts and villages, plus the joined `05-villages` GeoParquet (`geoparquet/05-villages-high-detail-v2026.06.parquet`) and village postcode table (`data/village-postcodes-v2026.06.parquet`), are mirrored on [**Hugging Face**](https://huggingface.co/datasets/dmxsan/indonesia-admin-boundaries) for 1-line HTTPS or DuckDB queries without cloning release ZIPs.
+- **Direct-Fetch Mirror (`04`-`05`) & GeoParquet 1.1 Suite:** Unzipped per-district GeoJSONs for subdistricts and villages, the canonical 10-file GeoParquet 1.1 suite (`geoparquet/*-v2026.06.parquet`), and the village postcode table (`data/village-postcodes-v2026.06.parquet`) are mirrored on [**Hugging Face**](https://huggingface.co/datasets/dmxsan/indonesia-admin-boundaries) for direct HTTPS and DuckDB queries without cloning release ZIPs.
 
 ---
 
@@ -46,9 +46,10 @@ metadata/source.json                       # Source provenance & topology checks
 metadata/catalog.json                      # Machine-readable index of 38 provinces & 514 districts
 notebooks/explore_boundaries.ipynb         # Interactive 3-tier comparison map
 scripts/
-├── ingest.py                              # Download, clean & build all tiers (levels 01–05)
-├── lower_levels.py                        # BIG MapServer download, coverage build & packaging for 04–05
-└── validate.py                            # Geometry, topology, metadata & release checks
+├── geoparquet.py                          # Export canonical 10-file GeoParquet 1.1 suite & manifest
+├── ingest.py                              # Download, clean & build all tiers (levels 01-05)
+├── lower_levels.py                        # BIG MapServer download, coverage build & packaging for 04-05
+└── validate.py                            # Geometry, topology, metadata, release & GeoParquet checks
 CITATION.cff                               # Citation metadata (repo & BIG source)
 ```
 
@@ -105,16 +106,43 @@ To inspect and compare tiers interactively in Jupyter, open [notebooks/explore_b
   url = "https://raw.githubusercontent.com/dmxsan/indonesia-admin-boundaries/v2026.06/processed-data/high-detail/02-provinces/with-districts/Jawa_Tengah.geojson"
   roi = ee.FeatureCollection(requests.get(url).json())
   ```
-- **DuckDB Spatial:** Query boundary GeoJSONs directly over HTTPS:
+- **DuckDB Spatial (GeoParquet 1.1 & GeoJSON over HTTPS):** Query the Hugging Face GeoParquet 1.1 files directly using row-group pruning on `bbox` and attribute columns (the geometry column is named `geometry`):
   ```sql
   INSTALL httpfs;
   LOAD httpfs;
   INSTALL spatial;
   LOAD spatial;
 
-  SELECT WADMPR, WADMKK
-  FROM ST_Read('https://raw.githubusercontent.com/dmxsan/indonesia-admin-boundaries/v2026.06/processed-data/high-detail/02-provinces/with-districts/Jawa_Tengah.geojson');
+  -- Pruned spatial + attribute query against 84,502 high-detail villages
+  SELECT WADMPR, WADMKK, WADMKC, WADMKD, KDEPUM, postcode, geometry
+  FROM read_parquet('https://huggingface.co/datasets/dmxsan/indonesia-admin-boundaries/resolve/main/geoparquet/05-villages-high-detail-v2026.06.parquet')
+  WHERE bbox.xmax >= 110.78
+    AND bbox.xmin <= 110.86
+    AND bbox.ymax >= -7.60
+    AND bbox.ymin <= -7.53;
+
+  -- Or query by postcode without downloading all 29 row groups
+  SELECT WADMPR, WADMKK, WADMKC, WADMKD, KDEPUM, postcode, geometry
+  FROM read_parquet('https://huggingface.co/datasets/dmxsan/indonesia-admin-boundaries/resolve/main/geoparquet/05-villages-high-detail-v2026.06.parquet')
+  WHERE postcode = '57561';
   ```
+
+### Canonical 10-File GeoParquet 1.1 Suite (`v2026.06`)
+
+All 10 GeoParquet 1.1 files use `ZSTD` compression, 2D `EPSG:4326` `WKB` geometries in the `geometry` column, a GeoParquet 1.1 `bbox` covering struct (`xmin`, `ymin`, `xmax`, `ymax`), administrative-code sorting, and multi-row-group chunking on levels `03`-`05`. Levels `02`-`05` include non-null `WADMPR`, and level `05` includes left-joined `postcode` and `postcode_source` columns from `indonesia-kodepos`.
+
+| File (`geoparquet/...`) | Level | Tier | Rows | Row Groups | Size |
+| --- | --- | --- | --- | --- | --- |
+| `01-national-simplified-v2026.06.parquet` | `01` | `simplified` | `1` | `1` | `3.82 MiB` |
+| `01-national-official-v2026.06.parquet` | `01` | `official` | `1` | `1` | `585.15 MiB` |
+| `02-provinces-simplified-v2026.06.parquet` | `02` | `simplified` | `38` | `1` | `4.54 MiB` |
+| `02-provinces-high-detail-v2026.06.parquet` | `02` | `high-detail` | `38` | `1` | `92.50 MiB` |
+| `02-provinces-official-v2026.06.parquet` | `02` | `official` | `38` | `1` | `594.84 MiB` |
+| `03-districts-simplified-v2026.06.parquet` | `03` | `simplified` | `514` | `5` | `7.18 MiB` |
+| `03-districts-high-detail-v2026.06.parquet` | `03` | `high-detail` | `514` | `5` | `116.80 MiB` |
+| `03-districts-official-v2026.06.parquet` | `03` | `official` | `514` | `5` | `640.07 MiB` |
+| `04-subdistricts-high-detail-v2026.06.parquet` | `04` | `high-detail` | `7,285` | `8` | `552.52 MiB` |
+| `05-villages-high-detail-v2026.06.parquet` | `05` | `high-detail` | `84,502` | `29` | `741.06 MiB` |
 
 ---
 
@@ -212,7 +240,7 @@ The companion [indonesia-kodepos repository](https://github.com/dmxsan/indonesia
 
 ### Dataset Notes (`v2026.06` vs. `v2023.09` Baseline)
 
-- **Exact 2026 counts:** **`38` provinces**, **`514` kabupaten/kota**, **`7,432` subdistrict source records**, and **`84,503` village source records** (`83,536` coded in processed web tiers). In levels 01–03, `21` non-district water/maritime polygons with null `WADMKK` are excluded and logged in [`metadata/source.json`](metadata/source.json). In levels 04–05, unallocated/uncoded BIG polygons are preserved under `<Province>/_unassigned*.geojson`.
+- **Exact 2026 counts and village reconciliation:** **`38` provinces**, **`514` kabupaten/kota**, **`7,432` subdistrict source records** (`7,285` in the high-detail GeoParquet), and **`84,503` village source records**. In levels `01`-`03`, `21` non-district water/maritime polygons with null `WADMKK` are excluded and logged in [`metadata/source.json`](metadata/source.json). For level `05`, `84,503` raw BIG village records reconcile to `84,502` valid high-detail polygons (`OBJECTID 18254` sliver removed), `83,536` coded polygons (`966` uncoded polygons keep null `KDEPUM`), and `83,529` unique `KDEPUM` codes (`7` duplicate `KDEPUM` polygons are preserved during the many-to-one `indonesia-kodepos` join, where `3` relocated entries have null `postcode`). In levels `04`-`05`, unallocated/uncoded BIG polygons remain stored under `<Province>/_unassigned*.geojson`.
 - **2026 official naming updates from BIG:** Reflects current official names (e.g., `Daerah_Khusus_Ibukota_Jakarta`, `Administrasi_Kepulauan_Seribu`, `Kota_Administrasi_Jakarta_*`, `Kota_Padangsidimpuan`, `Kota_Tanjungbalai`, `Mukomuko`, `Toli-Toli`), and eliminates earlier `None.geojson` / merged-name artifacts. The untouched 2023 dataset remains preserved under Git tag `v2023.09`.
 - **Duplicate district names:** If two provinces share a district name, files in `high-detail/03-districts/` are automatically disambiguated as `<WADMKK>__<WADMPR>.geojson`.
 - **RFC 7946 compliant:** 2D WGS84 (`EPSG:4326`) coordinates, counter-clockwise exterior rings, valid geometries, and coverage validation recorded in [`metadata/source.json`](metadata/source.json).
@@ -241,8 +269,12 @@ python scripts/ingest.py --download --skip-dist
 # 2. Validate all 593 GeoJSON files, topological coverage, and metadata parity
 python scripts/validate.py
 
-# (Optional: also validate level 04–05 release archives and SHA256SUMS.txt in dist/)
+# (Optional: also validate level 04-05 release archives and SHA256SUMS.txt in dist/)
 python scripts/validate.py --lower-levels-dist dist
+
+# 3. Build and validate the canonical 10-file GeoParquet 1.1 suite into dist/geoparquet/
+python scripts/geoparquet.py --output-dir dist/geoparquet --kodepos-csv ../indonesia-kodepos/data/kodepos.csv
+python scripts/validate.py --geoparquet-dir dist/geoparquet --require-all-geoparquet
 ```
 
 ---
