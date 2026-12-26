@@ -11,6 +11,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import sys
 import time
 from typing import Any
 from urllib.parse import urlencode
@@ -129,8 +130,8 @@ def _fetch_batch(
                 "sha256": hashlib.sha256(raw).hexdigest(),
                 "editions": editions,
             }
-        except (ValueError, KeyError, TypeError):
-            pass
+        except (ValueError, KeyError, TypeError) as error:
+            print(f"Invalid cached batch {out_path.name} ({type(error).__name__}); re-fetching", file=sys.stderr, flush=True)
 
     def retrieve(batch: list[int]) -> tuple[bytes, dict[str, Any]]:
         try:
