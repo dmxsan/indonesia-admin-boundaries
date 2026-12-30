@@ -288,3 +288,13 @@ python scripts/validate.py --geoparquet-dir dist/geoparquet --require-all-geopar
 
 > *"Data batas yang berstatus indikatif tidak dapat dijadikan referensi hukum."*  
 > (Indicative boundary data cannot be used as a legal reference.)
+
+## Verify the boundary export
+
+Use a Python environment with the packages in `requirements.txt`. Run from the repository root.
+
+```sh
+python -m unittest discover -s tests -p test_pipeline.py -k end_to_end_synthetic -k rejects_overlapping
+```
+
+The tests build temporary GeoJSON files for two provinces and four districts. Validation must preserve the lake and reject overlapping polygons. Expect two passing tests. Inspect the validator output and failing assertion for count or topology errors.
