@@ -121,7 +121,7 @@ To inspect and compare tiers interactively in Jupyter, open [notebooks/explore_b
     AND bbox.ymax >= -7.60
     AND bbox.ymin <= -7.53;
 
-  -- Or query by postcode without downloading all 29 row groups
+  -- Or query by postcode without downloading the whole file
   SELECT WADMPR, WADMKK, WADMKC, WADMKD, KDEPUM, postcode, geometry
   FROM read_parquet('https://huggingface.co/datasets/dmxsan/indonesia-admin-boundaries/resolve/main/geoparquet/05-villages-high-detail-v2026.06.parquet')
   WHERE postcode = '57561';
@@ -141,8 +141,8 @@ All 10 GeoParquet 1.1 files use `ZSTD` compression, 2D `EPSG:4326` `WKB` geometr
 | `03-districts-simplified-v2026.06.parquet` | `03` | `simplified` | `514` | `5` | `7.18 MiB` |
 | `03-districts-high-detail-v2026.06.parquet` | `03` | `high-detail` | `514` | `5` | `116.80 MiB` |
 | `03-districts-official-v2026.06.parquet` | `03` | `official` | `514` | `5` | `640.07 MiB` |
-| `04-subdistricts-high-detail-v2026.06.parquet` | `04` | `high-detail` | `7,285` | `8` | `552.52 MiB` |
-| `05-villages-high-detail-v2026.06.parquet` | `05` | `high-detail` | `84,502` | `29` | `741.06 MiB` |
+| `04-subdistricts-high-detail-v2026.06.parquet` | `04` | `high-detail` | `7,285` | `73` | `553.04 MiB` |
+| `05-villages-high-detail-v2026.06.parquet` | `05` | `high-detail` | `84,502` | `170` | `742.13 MiB` |
 
 ---
 
