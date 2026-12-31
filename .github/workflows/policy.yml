@@ -1,0 +1,56 @@
+name: Pull request policy
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened, ready_for_review, labeled, unlabeled]
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: policy-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v8
+        with:
+          script: |
+            const pr = context.payload.pull_request
+            const subject = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)\([a-z0-9][a-z0-9._/-]*\)!?: \S/
+            const credit = /^\s*(?:(?:co-authored-by|signed-off-by):\s*(?:(?:claude|copilot|github copilot|codex|openai|gemini|opencode|antigravity|cursor|chatgpt)(?: code)?\s*(?:<|$)|.*@(?:anthropic|openai)\.com>|.*copilot\[bot\])|[^a-z0-9]*generated(?:-by:| with| by) .*(?:claude|copilot|codex|openai|gemini|opencode|antigravity|cursor|chatgpt|anthropic))/im
+            if (!subject.test(pr.title)) core.setFailed('Use a scoped Conventional Commit title, such as fix(map): restore zoom')
+            if (credit.test(pr.body || '')) core.setFailed('Remove AI attribution from the PR description.')
+
+            const commits = await github.paginate(github.rest.pulls.listCommits, {
+              ...context.repo, pull_number: pr.number, per_page: 100
+            })
+            if (commits.length !== pr.commits) core.setFailed('Could not verify every commit.')
+            for (const {sha, parents, commit} of commits) {
+              if (parents.length < 2 && !subject.test(commit.message)) core.setFailed(sha + ' needs a scoped Conventional Commit subject.')
+              if (credit.test(commit.message)) core.setFailed(sha + ' contains AI attribution.')
+            }
+
+            // For private tickets, record the PR link in Workspace before applying the verification label.
+            const labels = new Set(pr.labels.map(label => label.name))
+            if (labels.has('issue-waived')) return
+            const body = pr.body || ''
+            if (labels.has('workspace-verified') && /(?:\b[A-Z][A-Z0-9]+-[1-9]\d*\b|^Workspace: private ticket$)/m.test(body)) return
+            const refs = body.matchAll(/(?:^|\s)(?:#|https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/issues\/)([1-9]\d*)\b/g)
+            for (const [, owner, repo, number] of refs) {
+              if (owner && owner.toLowerCase() !== context.repo.owner.toLowerCase()) continue
+              try {
+                const {data} = await github.rest.issues.get({
+                  owner: context.repo.owner, repo: repo || context.repo.repo, issue_number: Number(number)
+                })
+                if (!data.pull_request) return
+              } catch (error) {
+                if (error.status !== 404) throw error
+              }
+            }
+            core.setFailed('Link an accessible GitHub issue or ask a maintainer to verify the Workspace ticket or approve an exception.')
