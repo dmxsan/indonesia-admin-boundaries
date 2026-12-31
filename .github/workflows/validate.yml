@@ -13,15 +13,7 @@ on:
       - "CITATION.cff"
       - ".github/workflows/validate.yml"
   pull_request:
-    paths:
-      - "processed-data/**"
-      - "metadata/**"
-      - "scripts/**"
-      - "tests/**"
-      - "README.md"
-      - "README.id.md"
-      - "CITATION.cff"
-      - ".github/workflows/validate.yml"
+    branches: [main]
   workflow_dispatch:
 
 permissions:
