@@ -2,7 +2,7 @@
 
 <p align="center"><strong>English 🇬🇧</strong> | <a href="README.id.md">Bahasa Indonesia 🇮🇩</a></p>
 
-Clean, reproducible GeoJSON and GeoPackage boundaries of Indonesia across all five administrative levels — from **national** down to **subdistricts (*kecamatan*)** and **villages (*desa/kelurahan*)** — derived from official **Badan Informasi Geospasial (BIG)** data (**June 2026 / *Edisi Tahun 2026 Semester 1*** — `38` provinces, `514` districts, `7,432` subdistrict source records, and `84,503` village source records / `83,536` coded in processed web tiers).
+Clean, reproducible GeoJSON, GeoPackage, and GeoParquet boundaries of Indonesia across all five administrative levels — from **national** down to **subdistricts (*kecamatan*)** and **villages (*desa/kelurahan*)** — derived from official **Badan Informasi Geospasial (BIG)** data (**June 2026 / *Edisi Tahun 2026 Semester 1*** — `38` provinces, `514` districts, `7,432` subdistrict source records, and `84,503` village source records / `83,536` coded in processed web tiers).
 
 - **Interactive Map & Code Inspector:** Browse all 4 administrative layers (provinces, districts, kecamatan, desa/kelurahan) live on [**XLab Boundary Explorer**](https://lab.dmxsan.dev/indo-boundaries/).
 - **Direct-Fetch Mirror (`04`-`05`) & GeoParquet 1.1 Suite:** Unzipped per-district GeoJSONs for subdistricts and villages, the canonical 10-file GeoParquet 1.1 suite (`geoparquet/*-v2026.06.parquet`), and the village postcode table (`data/village-postcodes-v2026.06.parquet`) are mirrored on [**Hugging Face**](https://huggingface.co/datasets/dmxsan/indonesia-admin-boundaries) for direct HTTPS and DuckDB queries without cloning release ZIPs.
@@ -50,6 +50,9 @@ scripts/
 ├── ingest.py                              # Download, clean & build all tiers (levels 01-05)
 ├── lower_levels.py                        # BIG MapServer download, coverage build & packaging for 04-05
 └── validate.py                            # Geometry, topology, metadata, release & GeoParquet checks
+tests/
+├── test_geoparquet.py                     # GeoParquet export & validation tests
+└── test_pipeline.py                       # Synthetic end-to-end & overlap validation tests
 CITATION.cff                               # Citation metadata (repo & BIG source)
 ```
 
@@ -166,7 +169,7 @@ Because BIG's full-resolution nationwide GeoJSONs and lower-level (`04-subdistri
 | `official_04-subdistricts_merged.geojson.gz` | All `7,432` subdistrict (*kecamatan*) source records | `~761 MiB` |
 | `official_05-villages_merged.geojson.gz` | All `84,503` village (*desa/kelurahan*) source records | `~1.1 GiB` |
 
-### 3. Full-Resolution Split Archives *(individual human-readable `.geojson` files inside `.zip`)*
+### 3. Full-Resolution Split Archives *(per-region `.geojson` files named by province and district inside `.zip`)*
 
 | Asset | Contents | Size |
 | --- | --- | --- |
@@ -275,6 +278,9 @@ python scripts/validate.py --lower-levels-dist dist
 # 3. Build and validate the canonical 10-file GeoParquet 1.1 suite into dist/geoparquet/
 python scripts/geoparquet.py --output-dir dist/geoparquet --kodepos-csv ../indonesia-kodepos/data/kodepos.csv
 python scripts/validate.py --geoparquet-dir dist/geoparquet --require-all-geoparquet
+
+# 4. Run unit tests (synthetic end-to-end pipeline, overlap checks, and GeoParquet tests)
+python -m unittest discover -s tests
 ```
 
 ---
@@ -288,13 +294,3 @@ python scripts/validate.py --geoparquet-dir dist/geoparquet --require-all-geopar
 
 > *"Data batas yang berstatus indikatif tidak dapat dijadikan referensi hukum."*  
 > (Indicative boundary data cannot be used as a legal reference.)
-
-## Verify the boundary export
-
-Use a Python environment with the packages in `requirements.txt`. Run from the repository root.
-
-```sh
-python -m unittest discover -s tests -p test_pipeline.py -k end_to_end_synthetic -k rejects_overlapping
-```
-
-The tests build temporary GeoJSON files for two provinces and four districts. Validation must preserve the lake and reject overlapping polygons. Expect two passing tests. Inspect the validator output and failing assertion for count or topology errors.

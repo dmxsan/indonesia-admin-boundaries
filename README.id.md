@@ -2,7 +2,7 @@
 
 <p align="center"><a href="README.md">English 🇬🇧</a> | <strong>Bahasa Indonesia 🇮🇩</strong></p>
 
-Dataset batas wilayah administrasi Indonesia dalam format GeoJSON dan GeoPackage. Datanya bersih, siap pakai, dan mencakup seluruh lima tingkat administrasi: nasional, provinsi, kabupaten/kota, kecamatan, hingga desa/kelurahan.
+Dataset batas wilayah administrasi Indonesia dalam format GeoJSON, GeoPackage, dan GeoParquet. Datanya bersih, siap pakai, dan mencakup seluruh lima tingkat administrasi: nasional, provinsi, kabupaten/kota, kecamatan, hingga desa/kelurahan.
 
 Seluruh batas diolah dari rilis resmi Badan Informasi Geospasial (BIG) edisi Juni 2026 ("Edisi Tahun 2026 Semester 1"). Cakupannya meliputi 38 provinsi, 514 kabupaten/kota, 7.432 rekaman sumber kecamatan, dan 84.503 rekaman sumber desa/kelurahan (83.536 berkode resmi pada tingkat olahan web).
 
@@ -52,6 +52,9 @@ scripts/
 ├── ingest.py                              # Script untuk mengunduh, membersihkan, dan memproses data (tingkat 01-05)
 ├── lower_levels.py                        # Modul unduh, pembersihan topologi, dan pengemasan tingkat 04-05
 └── validate.py                            # Script pengujian geometri, topologi, metadata, arsip rilis, dan GeoParquet
+tests/
+├── test_geoparquet.py                     # Pengujian ekspor dan validasi GeoParquet
+└── test_pipeline.py                       # Pengujian end-to-end sintetis dan deteksi tumpang tindih
 CITATION.cff                               # Metadata sitasi repositori dan sumber resmi BIG
 ```
 
@@ -176,7 +179,7 @@ Setiap file berisi seluruh wilayah Indonesia untuk satu tingkat administrasi.
 
 ### 3. GeoJSON terpisah per wilayah *(resolusi penuh)*
 
-Setiap arsip `.zip` memuat file `.geojson` terpisah dengan nama folder dan file yang mudah dibaca.
+Setiap arsip `.zip` memuat file `.geojson` terpisah per wilayah yang dinamai menurut provinsi dan kabupaten/kota.
 
 | Nama file | Keterangan | Ukuran |
 | --- | --- | --- |
@@ -289,6 +292,9 @@ python scripts/validate.py --lower-levels-dist dist
 # 3. Bangun dan validasi paket kanonik 10 file GeoParquet 1.1 ke dist/geoparquet/
 python scripts/geoparquet.py --output-dir dist/geoparquet --kodepos-csv ../indonesia-kodepos/data/kodepos.csv
 python scripts/validate.py --geoparquet-dir dist/geoparquet --require-all-geoparquet
+
+# 4. Jalankan pengujian unit (pipeline sintetis end-to-end, deteksi tumpang tindih, dan pengujian GeoParquet)
+python -m unittest discover -s tests
 ```
 
 ---
